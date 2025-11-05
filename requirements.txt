@@ -1,0 +1,2 @@
+# Requirements for create_issues.py script
+requests>=2.31.0

@@ -1,0 +1,162 @@
+{
+  "milestones": [
+    {
+      "title": "Semana 1 - Fundamentos & Datasets",
+      "description": "Establecer fundamentos del proyecto, datasets y configuración inicial",
+      "due_on": "2025-11-15T23:59:59Z"
+    },
+    {
+      "title": "Semana 2 - Modelos & Integración",
+      "description": "Desarrollo de modelos core e integración de componentes",
+      "due_on": "2025-11-22T23:59:59Z"
+    },
+    {
+      "title": "Semana 3 - Features Avanzadas",
+      "description": "Implementación de características avanzadas y optimizaciones",
+      "due_on": "2025-11-29T23:59:59Z"
+    },
+    {
+      "title": "Semana 4 - Entrega Final",
+      "description": "Pulido final, documentación y demo",
+      "due_on": "2025-12-06T23:59:59Z"
+    }
+  ],
+  "labels": [
+    {"name": "semana-1", "color": "0E8A16", "description": "Issues de la primera semana"},
+    {"name": "semana-2", "color": "1D76DB", "description": "Issues de la segunda semana"},
+    {"name": "semana-3", "color": "5319E7", "description": "Issues de la tercera semana"},
+    {"name": "semana-4", "color": "D93F0B", "description": "Issues de la cuarta semana"},
+    {"name": "backend", "color": "C5DEF5", "description": "Backend development"},
+    {"name": "frontend", "color": "BFD4F2", "description": "Frontend development"},
+    {"name": "data", "color": "D4C5F9", "description": "Data science y análisis"},
+    {"name": "rag", "color": "E99695", "description": "RAG system"},
+    {"name": "analytics", "color": "F9D0C4", "description": "Analytics engine"},
+    {"name": "ml", "color": "C2E0C6", "description": "Machine Learning"},
+    {"name": "llm", "color": "FBCA04", "description": "Large Language Models"},
+    {"name": "design", "color": "F4CCCC", "description": "UI/UX Design"},
+    {"name": "testing", "color": "D4C5F9", "description": "Testing"},
+    {"name": "devops", "color": "0052CC", "description": "DevOps y deployment"},
+    {"name": "demo", "color": "F2D7D5", "description": "Demo y presentación"},
+    {"name": "docs", "color": "D1D5DA", "description": "Documentación"},
+    {"name": "priority-high", "color": "B60205", "description": "Alta prioridad"},
+    {"name": "priority-medium", "color": "FBCA04", "description": "Prioridad media"},
+    {"name": "priority-low", "color": "0E8A16", "description": "Baja prioridad"},
+    {"name": "blocked", "color": "D93F0B", "description": "Bloqueado"},
+    {"name": "in-review", "color": "FEF2C0", "description": "En revisión"},
+    {"name": "ready-to-merge", "color": "0E8A16", "description": "Listo para merge"}
+  ],
+  "issues": [
+    {
+      "title": "[SEMANA 1] Javier - Backend Django + Frontend Base",
+      "labels": ["semana-1", "backend", "frontend"],
+      "assignee": "javier",
+      "milestone": 1,
+      "body": "## 🎯 Objetivo de la Semana\nSistema Django funcionando con API REST y React app conectada\n\n## 📦 Entregables\n- [ ] Proyecto Django 5.0 con PostgreSQL funcionando\n- [ ] Modelos: User, Meal, FoodNutrition creados y migrados\n- [ ] API REST con DRF: 4 endpoints (register, login, GET/POST meals)\n- [ ] Autenticación JWT implementada\n- [ ] React app con Tailwind CSS conectada al backend\n- [ ] Formulario de registro de comidas funcional\n- [ ] Repositorio en GitHub con commits consistentes\n\n## 🔧 Tareas Macro\n1. **Setup Django + PostgreSQL** (~1.5h)\n   - Crear proyecto con apps: accounts, meals, nutrition, analytics\n   - Configurar settings.py, requirements.txt\n   - Primer commit en GitHub\n\n2. **Modelos y API** (~2h)\n   - Modelos Django con relaciones\n   - Serializers y ViewSets con DRF\n   - Endpoints: /api/auth/register, /api/auth/login, /api/meals\n\n3. **Frontend React** (~2h)\n   - Create React App + Tailwind\n   - Login/Register components\n   - MealForm con upload de imagen\n   - Axios client configurado\n\n4. **Integración y Tests** (~1.5h)\n   - Conectar frontend con backend\n   - CORS configurado\n   - 3 tests unitarios básicos\n   - Postman collection\n\n## ✅ Criterios de Aceptación\n- `python manage.py runserver` corre sin errores\n- Usuario puede registrarse, loguearse y crear un meal desde frontend\n- API retorna JSON correctamente\n- Tests básicos pasan\n\n## 🔗 Dependencias\n- Ninguna (inicio del proyecto)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 1] Mateo - Dataset Nutricional + RAG System",
+      "labels": ["semana-1", "data", "rag"],
+      "assignee": "mateo",
+      "milestone": 1,
+      "body": "## 🎯 Objetivo de la Semana\nBase de datos nutricional ecuatoriana y sistema RAG funcional\n\n## 📦 Entregables\n- [ ] Documento con 10 fuentes de datos priorizadas\n- [ ] 50+ recetas ecuatorianas scrapeadas (JSON)\n- [ ] CSV con 50 alimentos: nombre, región, calorías, proteínas, carbos, grasas, fibra, precio\n- [ ] ChromaDB configurado y funcionando\n- [ ] 50 documentos indexados con embeddings\n- [ ] Función search_nutrition(query) operativa\n- [ ] Función enrich_meal(food_name) que retorna datos nutricionales\n\n## 🔧 Tareas Macro\n1. **Research y Scraping** (~2h)\n   - Revisar fuentes: MSP, FAO, Laylita.com, RecetasEcuador\n   - Script BeautifulSoup para scraping\n   - Guardar recetas en data/raw/recipes.json\n\n2. **Dataset Nutricional** (~2h)\n   - Crear ecuadorian_foods.csv con 50 alimentos\n   - Completar con datos de FAO/USDA\n   - Validación de datos (rangos, outliers)\n   - Documentar fuentes\n\n3. **RAG System** (~2.5h)\n   - Instalar ChromaDB + OpenAI\n   - Crear colección \"nutrition_db\"\n   - Generar embeddings de recetas + info nutricional\n   - Implementar búsqueda semántica\n\n4. **Testing y Docs** (~0.5h)\n   - 10 queries de prueba\n   - Validar relevancia de resultados\n   - README_RAG.md\n\n## ✅ Criterios de Aceptación\n- CSV tiene 50 filas sin valores nulos críticos\n- RAG retorna top-5 resultados relevantes en <2s\n- Script de enriquecimiento funciona con ejemplos: \"hornado\", \"encebollado\"\n\n## 🔗 Dependencias\n- Ninguna\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 1] Diego - Computer Vision Dataset + GPT Integration",
+      "labels": ["semana-1", "ml", "llm"],
+      "assignee": "diego",
+      "milestone": 1,
+      "body": "## 🎯 Objetivo de la Semana\nDataset de imágenes de comida ecuatoriana e integración básica con GPT-4\n\n## 📦 Entregables\n- [ ] 300+ imágenes de comida ecuatoriana scrapeadas y organizadas\n- [ ] Imágenes etiquetadas por plato (mínimo 20 categorías)\n- [ ] Dataset dividido: 70% train, 15% val, 15% test\n- [ ] Script de preprocesamiento con OpenCV\n- [ ] Notebook de Google Colab preparado para entrenamiento\n- [ ] Función call_gpt4(prompt) operativa\n- [ ] GPT-4 generando análisis de una comida (demo)\n- [ ] Lista de 30 platos ecuatorianos validados por región\n\n## 🔧 Tareas Macro\n1. **Scraping de Imágenes** (~2h)\n   - Script para Google Images / Instagram\n   - Descargar 300+ imágenes\n   - Organizar en carpetas: data/raw/images/{plato}/\n   - Eliminar duplicados\n\n2. **Preparación Dataset CV** (~2h)\n   - Etiquetar manualmente\n   - Data augmentation básico (rotation, flip)\n   - Split train/val/test\n   - Script preprocessing.py con OpenCV\n   - metadata.json con estadísticas\n\n3. **GPT-4 Setup** (~2h)\n   - Instalar openai library\n   - llm/gpt4_client.py con función de llamada\n   - Crear 5 prompts de ejemplo\n   - Generar análisis de comida demo\n\n4. **Validación** (~1h)\n   - Documentar 30 platos (10 Costa, 10 Sierra, 10 Oriente)\n   - Crear data/platos_ecuatorianos.csv\n   - Benchmarks nutricionales Ecuador\n\n## ✅ Criterios de Aceptación\n- 300 imágenes mínimo, al menos 10 por categoría\n- Dataset balanceado y preprocesado\n- GPT-4 genera texto coherente en español sobre una comida\n\n## 🔗 Dependencias\n- Ninguna\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 1] Adrián - Diseño UI/UX + Biblioteca de Prompts",
+      "labels": ["semana-1", "design", "llm"],
+      "assignee": "adrian",
+      "milestone": 1,
+      "body": "## 🎯 Objetivo de la Semana\nSistema de diseño completo y prompts optimizados para GPT-4\n\n## 📦 Entregables\n- [ ] Wireframes de 5 pantallas principales (Figma/Sketch)\n- [ ] Design system: colores, tipografía, componentes\n- [ ] Mockups de alta fidelidad de 3 pantallas clave\n- [ ] tailwind.config.js exportado con design system\n- [ ] Pack de íconos (SVG) para el sistema\n- [ ] Biblioteca de 10 prompts optimizados (JSON)\n- [ ] Documento de tono y voz para insights GPT\n- [ ] Guía de animaciones y transiciones\n\n## 🔧 Tareas Macro\n1. **Wireframes y Diseño Base** (~2h)\n   - Wireframes: Login, Dashboard, Registro comida, Historial, Insights\n   - Definir paleta de colores (inspiración Ecuador)\n   - Tipografía (Google Fonts)\n   - Componentes base: buttons, cards, forms\n\n2. **Mockups Alta Fidelidad** (~2h)\n   - Dashboard con gráficas\n   - Form de registro con upload\n   - Vista de insight generado por GPT\n   - Mobile responsive\n\n3. **Biblioteca de Prompts GPT** (~2h)\n   - 10 prompts optimizados:\n     * Análisis de comida individual\n     * Reporte semanal\n     * Detección de patrones\n     * Comparación con benchmarks\n   - Testar cada prompt 3 veces\n   - Documentar temperatura, max_tokens óptimos\n   - prompts/library.json\n\n4. **Assets y Guidelines** (~1h)\n   - Íconos SVG (comidas, regiones, métricas)\n   - llm/tone_guidelines.md\n   - animations_concept.md\n\n## ✅ Criterios de Aceptación\n- Figma compartido con mockups navegables\n- Design system implementable en Tailwind\n- 10 prompts documentados y testeados\n\n## 🔗 Dependencias\n- Ninguna\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 2] Javier - Integración CV + Dashboard Interactivo",
+      "labels": ["semana-2", "backend", "frontend"],
+      "assignee": "javier",
+      "milestone": 2,
+      "body": "## 🎯 Objetivo de la Semana\nModelo CV integrado con API y dashboard con visualizaciones\n\n## 📦 Entregables\n- [ ] Endpoint POST /api/meals/analyze-image que usa modelo CV\n- [ ] Integración del modelo de Diego en Django\n- [ ] Upload de imagen retorna clasificación del plato\n- [ ] Dashboard con 4 gráficas: calorías, macros, distribución regional, gasto\n- [ ] Vista de historial de comidas con filtros\n- [ ] Componentes con Chart.js/Recharts funcionando\n- [ ] API deployada en Railway/Render (staging)\n\n## 🔧 Tareas Macro\n1. **Integración Modelo CV** (~2h)\n   - Cargar modelo .h5 en Django\n   - Endpoint analyze-image con TensorFlow\n   - Preprocesamiento de imagen con OpenCV\n   - Retornar clasificación + confidence score\n\n2. **Dashboard Frontend** (~3h)\n   - Componente Dashboard con grid layout\n   - 4 gráficas con Chart.js/Recharts\n   - Conectar con endpoints de analytics\n   - Vista de historial con búsqueda y filtros\n\n3. **Deploy y Optimización** (~2h)\n   - Dockerfile para Django\n   - Deploy en Railway/Render\n   - Configurar variables de entorno\n   - Tests de integración\n\n## ✅ Criterios de Aceptación\n- Usuario sube foto → API retorna nombre del plato detectado\n- Dashboard muestra gráficas con datos reales\n- API pública accesible y funcional\n\n## 🔗 Dependencias\n- Requiere: Issue #1 (Backend base), Issue #3 (Modelo CV de Diego)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 2] Mateo - Analytics Engine + Pattern Detection",
+      "labels": ["semana-2", "data", "analytics"],
+      "assignee": "mateo",
+      "milestone": 2,
+      "body": "## 🎯 Objetivo de la Semana\nMotor de análisis que detecta patrones y genera métricas\n\n## 📦 Entregables\n- [ ] Función analyze_weekly(user_id) que retorna métricas semanales\n- [ ] Algoritmo de detección de patrones implementado\n- [ ] Función compare_with_benchmarks(user_data) operativa\n- [ ] Endpoint GET /api/analytics/weekly en Django\n- [ ] Endpoint GET /api/analytics/patterns en Django\n- [ ] Queries SQL optimizadas para agregaciones\n- [ ] Notebook Jupyter con análisis exploratorio de datos\n\n## 🔧 Tareas Macro\n1. **Analytics Functions** (~2.5h)\n   - analyze_weekly: total_calories, avg_per_day, protein_trend, etc.\n   - Pattern detection: horarios irregulares, preferencia regional, desbalances\n   - Comparaciones con benchmarks ecuatorianos\n   - apps/analytics/engine.py\n\n2. **Integración con API** (~2h)\n   - Crear endpoints en Django\n   - Optimizar queries SQL (índices, joins)\n   - Cache con Redis (opcional)\n   - Serializers para responses\n\n3. **Análisis Exploratorio** (~2.5h)\n   - Notebook con visualizaciones\n   - Correlaciones entre variables\n   - Estadísticas descriptivas\n   - Insights para mejorar el sistema\n\n## ✅ Criterios de Aceptación\n- API retorna análisis semanal con métricas correctas\n- Al menos 3 patrones detectables (ej: bajo en proteína)\n- Queries ejecutan en <500ms\n\n## 🔗 Dependencias\n- Requiere: Issue #1 (API base), Issue #2 (Datos)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 2] Diego - Fine-tuning Modelo CV + Testing",
+      "labels": ["semana-2", "ml"],
+      "assignee": "diego",
+      "milestone": 2,
+      "body": "## 🎯 Objetivo de la Semana\nModelo VGG16/ResNet entrenado y validado para comida ecuatoriana\n\n## 📦 Entregables\n- [ ] Modelo VGG16/ResNet fine-tuned en dataset ecuatoriano\n- [ ] Accuracy >80% en test set\n- [ ] Modelo exportado (.h5 o .pb)\n- [ ] Notebook con proceso de entrenamiento documentado\n- [ ] Gráficas de accuracy y loss por época\n- [ ] Confusion matrix del modelo\n- [ ] Script de inferencia: predict.py\n- [ ] Documentación técnica del modelo\n\n## 🔧 Tareas Macro\n1. **Fine-tuning** (~3h)\n   - Transfer learning con VGG16/ResNet\n   - Freeze primeras capas, entrenar últimas\n   - Data augmentation avanzado\n   - Entrenar 30 épocas en Colab\n   - Early stopping, checkpoints\n\n2. **Evaluación** (~2h)\n   - Métricas: accuracy, precision, recall, F1\n   - Confusion matrix\n   - Análisis de errores\n   - Identificar clases problemáticas\n\n3. **Exportación y Docs** (~2h)\n   - Exportar modelo final\n   - predict.py para inferencia\n   - README_MODEL.md con arquitectura\n   - Ejemplos de uso\n\n## ✅ Criterios de Aceptación\n- Accuracy >80% en test set\n- Modelo exportado y cargable en Django\n- predict.py clasifica correctamente imágenes nuevas\n\n## 🔗 Dependencias\n- Requiere: Issue #3 (Dataset)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 2] Adrián - Implementación UI + GPT Reports",
+      "labels": ["semana-2", "frontend", "llm"],
+      "assignee": "adrian",
+      "milestone": 2,
+      "body": "## 🎯 Objetivo de la Semana\nUI components implementados y GPT generando reportes semanales\n\n## 📦 Entregables\n- [ ] Todos los componentes del design system implementados en React\n- [ ] Animaciones y transiciones suaves\n- [ ] Loading states y error handling en UI\n- [ ] Función generate_weekly_report(user_data) con GPT-4\n- [ ] Componente WeeklyReport que muestra insights\n- [ ] 3 tipos de reportes diferentes funcionando\n- [ ] UI responsive en mobile y desktop\n\n## 🔧 Tareas Macro\n1. **Implementación UI** (~3h)\n   - Componentes reutilizables según design system\n   - Animaciones con Framer Motion o CSS\n   - Loading skeletons\n   - Error boundaries\n   - Mobile responsive con Tailwind\n\n2. **GPT Weekly Reports** (~2.5h)\n   - Función generate_weekly_report en backend\n   - Prompt optimizado para reporte semanal\n   - Integrar con datos de analytics\n   - Componente React para mostrar reporte\n   - Markdown rendering\n\n3. **Polish y Testing** (~1.5h)\n   - Testing manual de flujos\n   - Ajustes de UX\n   - Consistencia visual\n   - Accesibilidad básica\n\n## ✅ Criterios de Aceptación\n- UI sigue design system consistentemente\n- Animaciones funcionan sin lag\n- GPT genera reporte coherente y útil de 300+ palabras\n\n## 🔗 Dependencias\n- Requiere: Issue #4 (Diseño), Issue #6 (Analytics)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 3] Javier - Features Avanzadas + Optimización",
+      "labels": ["semana-3", "backend", "frontend"],
+      "assignee": "javier",
+      "milestone": 3,
+      "body": "## 🎯 Objetivo de la Semana\nFeatures completas del sistema y optimización de performance\n\n## 📦 Entregables\n- [ ] Sistema de notificaciones/alertas implementado\n- [ ] Export de datos (CSV/JSON) del historial\n- [ ] Búsqueda y filtros avanzados en historial\n- [ ] API optimizada (queries, cache, índices)\n- [ ] Paginación en endpoints\n- [ ] 15+ tests unitarios e integración\n- [ ] Logging y monitoreo configurado (Sentry)\n\n## 🔧 Tareas Macro\n1. **Features Nuevas** (~3h)\n   - Sistema de notificaciones (backend + frontend)\n   - Export endpoint: GET /api/meals/export\n   - Filtros avanzados: por fecha, región, calorías\n   - Paginación en listados\n\n2. **Optimización** (~2h)\n   - Índices en BD (timestamp, user_id)\n   - Cache con Redis para analytics\n   - Optimizar queries N+1\n   - Comprimir responses (gzip)\n\n3. **Testing y Monitoring** (~2h)\n   - 15 tests con pytest\n   - Integrar Sentry para errores\n   - Logs estructurados\n   - Health check endpoint\n\n## ✅ Criterios de Aceptación\n- Usuario puede exportar sus datos completos\n- API responde en <1s para queries comunes\n- Tests coverage >70%\n\n## 🔗 Dependencias\n- Requiere: Issue #5 (Integración base)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 3] Mateo - Análisis Comparativo + SQL Analytics",
+      "labels": ["semana-3", "data", "analytics"],
+      "assignee": "mateo",
+      "milestone": 3,
+      "body": "## 🎯 Objetivo de la Semana\nComparaciones inteligentes y queries SQL avanzadas\n\n## 📦 Entregables\n- [ ] Sistema de comparación con otros usuarios (anónimo)\n- [ ] Comparación con promedios de estudiantes ecuatorianos\n- [ ] Análisis de tendencias temporales (gráficas de evolución)\n- [ ] SQL views para queries complejas\n- [ ] Dashboard de métricas administrativas\n- [ ] Función generate_comparison_report()\n- [ ] Notebook con insights de usuarios agregados\n\n## 🔧 Tareas Macro\n1. **Sistema de Comparaciones** (~3h)\n   - Lógica de comparación anónima\n   - compare_with_peers(user_id)\n   - compare_with_national_avg(user_id)\n   - Endpoints en API\n\n2. **SQL Avanzado** (~2h)\n   - CREATE VIEWs para agregaciones\n   - Queries de tendencias temporales\n   - Optimización con EXPLAIN\n   - Migration con views\n\n3. **Analytics Dashboard** (~2h)\n   - Métricas agregadas de todos los usuarios\n   - Notebook con análisis\n   - Insights para mejoras del sistema\n\n## ✅ Criterios de Aceptación\n- Usuario ve comparación con promedios\n- Queries SQL ejecutan eficientemente\n- Dashboard admin muestra métricas reales\n\n## 🔗 Dependencias\n- Requiere: Issue #6 (Analytics base)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 3] Diego - Refinamiento Modelo + Deploy",
+      "labels": ["semana-3", "ml"],
+      "assignee": "diego",
+      "milestone": 3,
+      "body": "## 🎯 Objetivo de la Semana\nModelo optimizado y deployado para producción\n\n## 📦 Entregables\n- [ ] Modelo con accuracy >85% (mejora de 5%)\n- [ ] Confidence scores calibrados\n- [ ] Manejo de edge cases (comida no reconocida)\n- [ ] Batch processing de imágenes implementado\n- [ ] Modelo deployado y accesible desde API\n- [ ] Monitoreo de performance del modelo\n- [ ] Documentación completa del modelo\n\n## 🔧 Tareas Macro\n1. **Mejora del Modelo** (~3h)\n   - Más data augmentation\n   - Ajuste de hiperparámetros\n   - Ensemble methods (opcional)\n   - Re-entrenamiento\n   - Validación con nuevas imágenes\n\n2. **Producción** (~2h)\n   - Optimización para inferencia\n   - Batch processing\n   - Manejo de casos: imagen borrosa, múltiples platos\n   - Confidence threshold (rechazar si <70%)\n\n3. **Deploy y Monitoring** (~2h)\n   - Deploy del modelo\n   - API de predicción optimizada\n   - Logs de predicciones\n   - Métricas: latencia, accuracy en prod\n\n## ✅ Criterios de Aceptación\n- Accuracy >85% confirmado\n- Latencia de predicción <1s\n- Maneja edge cases sin crashear\n\n## 🔗 Dependencias\n- Requiere: Issue #7 (Modelo base)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 3] Adrián - UX Polish + Advanced GPT Features",
+      "labels": ["semana-3", "frontend", "llm"],
+      "assignee": "adrian",
+      "milestone": 3,
+      "body": "## 🎯 Objetivo de la Semana\nUX refinada y features avanzadas de GPT\n\n## 📦 Entregables\n- [ ] Onboarding tutorial para nuevos usuarios\n- [ ] Micro-interactions y feedback visual mejorado\n- [ ] Dark mode (opcional)\n- [ ] GPT genera tips nutricionales diarios\n- [ ] Chatbot conversacional básico (preguntas sobre nutrición)\n- [ ] Modo \"comparación visual\" de progreso\n- [ ] Accesibilidad mejorada (a11y)\n\n## 🔧 Tareas Macro\n1. **UX Refinement** (~3h)\n   - Tutorial interactivo (primer uso)\n   - Micro-interactions (hover, click feedback)\n   - Transitions suaves\n   - Empty states mejorados\n   - Dark mode toggle\n\n2. **Advanced GPT** (~2.5h)\n   - Daily tips con GPT-4\n   - Chatbot básico para preguntas\n   - Prompts conversacionales\n   - Context management\n\n3. **Accesibilidad** (~1.5h)\n   - ARIA labels\n   - Keyboard navigation\n   - Contrast ratios WCAG AA\n   - Screen reader testing\n\n## ✅ Criterios de Aceptación\n- Onboarding claro y útil\n- GPT responde preguntas simples coherentemente\n- Pasa validador de accesibilidad\n\n## 🔗 Dependencias\n- Requiere: Issue #8 (UI base)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 4] Javier - Deploy Producción + Docs Backend",
+      "labels": ["semana-4", "backend", "devops"],
+      "assignee": "javier",
+      "milestone": 4,
+      "body": "## 🎯 Objetivo de la Semana\nSistema en producción estable y documentado\n\n## 📦 Entregables\n- [ ] Backend deployado en Railway/Render (producción)\n- [ ] Frontend deployado en Vercel/Netlify\n- [ ] CI/CD configurado con GitHub Actions\n- [ ] README.md completo con setup instructions\n- [ ] API documentation con Swagger online\n- [ ] Environment variables documentadas\n- [ ] Backup strategy configurado\n\n## 🔧 Tareas Macro\n1. **Deploy Producción** (~2h)\n   - Deploy final de backend y frontend\n   - Variables de entorno en producción\n   - SSL/HTTPS configurado\n   - Domain personalizado (opcional)\n\n2. **CI/CD** (~2h)\n   - GitHub Actions para tests\n   - Auto-deploy en merge a main\n   - Linting y checks automáticos\n\n3. **Documentación** (~3h)\n   - README detallado\n   - Setup local instructions\n   - API docs en Swagger\n   - Architecture diagram\n   - Troubleshooting guide\n\n## ✅ Criterios de Aceptación\n- Sistema accesible públicamente y funcional\n- CI/CD ejecuta en cada push\n- Docs permiten a alguien nuevo levantar el proyecto\n\n## 🔗 Dependencias\n- Requiere: Issues previos completados\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 4] Mateo - Testing Final + Reporte Técnico",
+      "labels": ["semana-4", "data", "testing"],
+      "assignee": "mateo",
+      "milestone": 4,
+      "body": "## 🎯 Objetivo de la Semana\nTesting completo y documentación de datos\n\n## 📦 Entregables\n- [ ] 30+ casos de prueba ejecutados y documentados\n- [ ] Reporte de testing con resultados\n- [ ] Dataset final documentado (README_DATA.md)\n- [ ] Métricas del sistema recopiladas\n- [ ] 10 usuarios beta testeando (conseguir feedback)\n- [ ] Reporte técnico del proyecto (sección de datos)\n- [ ] Jupyter notebook con análisis final\n\n## 🔧 Tareas Macro\n1. **Testing Exhaustivo** (~3h)\n   - 30 test cases end-to-end\n   - Testing con usuarios reales\n   - Recopilar feedback\n   - Bugs encontrados y fixes\n\n2. **Documentación Data** (~2h)\n   - README_DATA.md completo\n   - Descripción de datasets\n   - Fuentes documentadas\n   - Data dictionary\n\n3. **Reporte Técnico** (~2h)\n   - Sección de datos y RAG\n   - Métricas del sistema\n   - Análisis de resultados\n   - Notebook final con visualizaciones\n\n## ✅ Criterios de Aceptación\n- 10 personas probaron el sistema\n- Feedback documentado\n- Reporte técnico profesional\n\n## 🔗 Dependencias\n- Requiere: Sistema funcional (Issue #13)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 4] Diego - Video Demo + Presentación",
+      "labels": ["semana-4", "demo"],
+      "assignee": "diego",
+      "milestone": 4,
+      "body": "## 🎯 Objetivo de la Semana\nVideo demo profesional y presentación lista\n\n## 📦 Entregables\n- [ ] Video demo de 5-7 minutos editado\n- [ ] Presentación PowerPoint/Google Slides (20 slides)\n- [ ] Script del demo preparado\n- [ ] Screenshots y assets para presentación\n- [ ] Demo en vivo preparada y ensayada\n- [ ] Sección de CV en presentación técnica\n\n## 🔧 Tareas Macro\n1. **Video Demo** (~3h)\n   - Grabar pantalla con narración\n   - Mostrar flujo completo\n   - Edición básica\n   - Subtítulos en español\n   - Música de fondo (opcional)\n\n2. **Presentación** (~2.5h)\n   - 20 slides: Intro, Problema, Solución, Arquitectura, Demo, Resultados, Conclusiones\n   - Diseño visual atractivo\n   - Diagramas y gráficos\n   - Sección técnica del CV\n\n3. **Ensayo** (~1.5h)\n   - Practicar demo en vivo\n   - Backup plan si falla internet\n   - Q&A preparada\n   - Timing de presentación\n\n## ✅ Criterios de Aceptación\n- Video demo muestra sistema completo funcionando\n- Presentación es clara y profesional\n- Demo en vivo ensayada y funcional\n\n## 🔗 Dependencias\n- Requiere: Sistema completo (Issue #13)\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    },
+    {
+      "title": "[SEMANA 4] Adrián - Documentación Usuario + Polish Final",
+      "labels": ["semana-4", "docs", "design"],
+      "assignee": "adrian",
+      "milestone": 4,
+      "body": "## 🎯 Objetivo de la Semana\nManual de usuario y pulido final de UI\n\n## 📦 Entregables\n- [ ] Manual de usuario completo (PDF o web)\n- [ ] Video tutorial corto (2-3 min) para usuarios\n- [ ] Ajustes finales de UI basados en feedback\n- [ ] Página de landing/About del proyecto\n- [ ] Sección de prompts GPT en presentación\n- [ ] Assets finales (logo, íconos) en alta calidad\n\n## 🔧 Tareas Macro\n1. **Manual de Usuario** (~2.5h)\n   - Guía paso a paso con screenshots\n   - Cómo registrar comidas\n   - Cómo interpretar insights\n   - FAQ\n   - Exportar a PDF\n\n2. **Polish Final** (~2.5h)\n   - Fixes de UI basados en testing\n   - Responsive issues\n   - Typos y textos\n   - Loading states finales\n   - Landing page simple\n\n3. **Documentación LLM** (~2h)\n   - Sección en presentación sobre GPT-4\n   - Showcase de prompts\n   - Ejemplos de insights generados\n   - Video tutorial básico\n\n## ✅ Criterios de Aceptación\n- Manual es comprensible para no-técnicos\n- UI no tiene bugs visuales\n- Landing page atractiva\n\n## 🔗 Dependencias\n- Requiere: Issue #13 (Sistema final), feedback de Issue #14\n\n## ⏱️ Tiempo Total: ~7 horas (1h/día)"
+    }
+  ]
+}
