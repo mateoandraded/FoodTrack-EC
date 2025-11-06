@@ -26,7 +26,7 @@ env.read_env(os.path.join(BASE_DIR,".env"))
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-da2$%ev7q6bhw-!zllo0qh8=^^5z_-sye%v+=)uhn2@+b9r&_&'
+SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
