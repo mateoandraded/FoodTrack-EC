@@ -60,5 +60,5 @@ print(cleaned_data[['nombre', 'calorias']].head())
 
 
 
-cleaned_data.to_csv('Data/raw/ecuadorian_foods.csv', index=False, encoding='utf-8')
+cleaned_data.to_csv('Data/data/raw/ecuadorian_foods.csv', index=False, encoding='utf-8')
 print("CSV guardado exitosamente!")
