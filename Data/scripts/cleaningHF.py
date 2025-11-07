@@ -52,7 +52,6 @@ cleaned_data['proteina'] = None
 cleaned_data['carbos'] = None  
 cleaned_data['grasas'] = None
 cleaned_data['fibra'] = None
-cleaned_data['precio'] = None
 
 
 print("Primeras filas:")
@@ -60,5 +59,5 @@ print(cleaned_data[['nombre', 'calorias']].head())
 
 
 
-cleaned_data.to_csv('Data/data/raw/ecuadorian_foods.csv', index=False, encoding='utf-8')
+cleaned_data.to_csv('Data/data/processed/ecuadorian_foods.csv', index=False, encoding='utf-8')
 print("CSV guardado exitosamente!")

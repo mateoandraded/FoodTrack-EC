@@ -5,7 +5,7 @@ import time
 def download_fatsecret_page(food_name):
     """Descargar HTML de una página concreta de FatSecret"""
     
-    base_url = f"https://www.fatsecret.cl/calorías-nutrición/genérico/{food_name.replace(' ', '-')}"
+    base_url = f"https://www.fatsecret.es/calorías-nutrición/genérico/{food_name.replace(' ', '-')}"
     
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
@@ -35,7 +35,7 @@ def download_fatsecret_page(food_name):
 
 
 if __name__ == "__main__":
-    foods = ['encebollado', 'hornado', 'seco-de-pollo']
+    foods = ['Pollo asado']
     
     print("=" * 60)
     print("DESCARGANDO PÁGINAS CONCRETAS DE FATSECRET")
