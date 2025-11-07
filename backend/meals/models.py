@@ -27,7 +27,7 @@ class Meal(models.Model):
     description = models.TextField(blank=True)
     photo = models.ImageField(upload_to="meals/%Y/%m/%d", null=True, blank=True)
     meal_type = models.CharField(max_length=20, choices=MEAL_TYPES, default="other")
-    eated_at = models.DateTimeField(default=timezone.now) #Por defecto, se hará que apenas tome la foto, sea la hora que se comió
+    eaten_at = models.DateTimeField(default=timezone.now) #Por defecto, se hará que apenas tome la foto, sea la hora que se comió
 
     #Sección de analisis de comida
     analysis_status = models.CharField(max_length=20,choices=STATUS_CHOICES, default="pending")
@@ -61,7 +61,7 @@ class FoodItem(models.Model):
     
     class Meta:
         verbose_name = "Alimento en Comida"
-        verbose_name_pural = "Alimentos en Comidas" 
+        verbose_name_plural = "Alimentos en Comidas" 
 
     def __str__(self):
         return f"{self.food.name if self.food else "Uknown"}"
