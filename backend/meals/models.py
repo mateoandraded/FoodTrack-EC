@@ -47,3 +47,21 @@ class Meal(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.get_meal_type_display() - {self.eaten_at.date()} } "
+
+class FoodItem(models.Model):
+    #Aquí se separan los alimentos específicos de las comidas que cargamos
+    meal = models.ForeignKey(Meal, on_delete=models.CASCADE, related_name="food_items")
+    food = models.ForeignKey("nutrition.FoodNutrition", on_delete=models.SET_NULL, null=True)
+    quantity = models.FloatField(help_text="Cantidad en gramos")
+    calories = models.FloatField()
+    protein = models.FloatField()
+    carbs = models.FloatField()
+    fats = models.FloatField()
+    created_at = models.FloatField()
+    
+    class Meta:
+        verbose_name = "Alimento en Comida"
+        verbose_name_pural = "Alimentos en Comidas" 
+
+    def __str__(self):
+        return f"{self.food.name if self.food else "Uknown"}"
