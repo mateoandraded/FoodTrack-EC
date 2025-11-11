@@ -131,11 +131,11 @@ def enrich_csv_with_fatsecret(csv_path):
         enriched_rows.append(row)
 
     enriched_df = pd.DataFrame(enriched_rows)
-    output_path = Path("Data/data/processed/ecuadorian_foods.csv")
+    output_path = Path("02_ecuadorian_foods.csv")
     Path(output_path.parent).mkdir(parents=True, exist_ok=True)
     enriched_df.to_csv(output_path, index=False, encoding="utf-8-sig")
     print(f"CSV enriquecido guardado en: {output_path}")
 
 
 if __name__ == "__main__":
-    enrich_csv_with_fatsecret("Data/data/processed/ecuadorian_foods.csv")
+    enrich_csv_with_fatsecret("../data/raw/raw_ecuadorian_foods.csv")
