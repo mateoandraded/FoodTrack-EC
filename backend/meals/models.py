@@ -46,7 +46,7 @@ class Meal(models.Model):
         verbose_name_plural = "Comidas"
 
     def __str__(self):
-        return f"{self.user.username} - {self.get_meal_type_display() - {self.eaten_at.date()} } "
+        return f"{self.user.username} - {self.get_meal_type_display()} - {self.eaten_at.date()}"
 
 class FoodItem(models.Model):
     #Aquí se separan los alimentos específicos de las comidas que cargamos
@@ -57,7 +57,7 @@ class FoodItem(models.Model):
     protein = models.FloatField()
     carbs = models.FloatField()
     fats = models.FloatField()
-    created_at = models.FloatField()
+    created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
         verbose_name = "Alimento en Comida"
