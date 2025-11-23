@@ -1,6 +1,3 @@
-// En este archivo se crearán todas las interfaces usadas en el backend
-
-//Usuario
 export interface User {
     id: number;
     username: string;
@@ -15,18 +12,17 @@ export interface User {
     updated_at: string;
 }
 
-// Interfaz alimento
-export interface Food{
+export interface Food {
     id: number;
     name: string;
-    name_variation: string[];
+    name_variations: string[];
     category: string;
     category_display: string;
     description: string;
     is_ecuadorian: boolean;
-    region:string;
-    region_display:string;
-    calories:number;
+    region: string;
+    region_display: string;
+    calories: number;
     protein: number;
     carbs: number;
     fats: number;
@@ -34,27 +30,28 @@ export interface Food{
     created_at: string;
 }
 
-export interface FoodItem{
-    id:number;
+export interface FoodItem {
+    id: number;
     food: Food;
     quantity: number;
-    calories:number;
+    calories: number;
     protein: number;
     carbs: number;
-    fats:number;
+    fats: number;
 }
 
-export interface Meal{
-    id:number;
-    user:User;
+export interface Meal {
+    id: number;
+    user: User;
     description: string;
     photo: string | null;
     meal_type: string;
+    meal_type_display: string;
     eaten_at: string;
     analysis_status: string;
     analysis_status_display: string;
     detected_foods: string[] | null;
-    estimated_calories: number; 
+    estimated_calories: number | null;
     estimated_protein: number | null;
     estimated_carbs: number | null;
     estimated_fats: number | null;
@@ -63,7 +60,7 @@ export interface Meal{
     updated_at: string;
 }
 
-export interface DailyStats{
+export interface DailyStats {
     id?: number;
     date: string;
     total_meals: number;
@@ -93,7 +90,6 @@ export interface WeeklyStats {
     };
 }
 
-// Estadísticas mensuales
 export interface MonthlyStats {
     period: string;
     daily_stats: DailyStats[];
@@ -110,7 +106,6 @@ export interface MonthlyStats {
     };
 }
 
-  // Comidas de hoy
 export interface TodayMeals {
     date: string;
     meals: Meal[];
@@ -123,7 +118,6 @@ export interface TodayMeals {
     };
 }
 
-  // Resumen nutricional
 export interface NutritionSummary {
     today: {
         meals: number;
@@ -143,7 +137,6 @@ export interface NutritionSummary {
     };
 }
 
-  // Respuesta paginada del backend
 export interface PaginatedResponse<T> {
     count: number;
     next: string | null;
@@ -151,7 +144,6 @@ export interface PaginatedResponse<T> {
     results: T[];
 }
 
-  // Auth responses
 export interface LoginResponse {
     user: User;
     token: string;
@@ -163,5 +155,3 @@ export interface RegisterResponse {
     token: string;
     message: string;
 }
-
-
