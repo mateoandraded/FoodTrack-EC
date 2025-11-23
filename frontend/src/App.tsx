@@ -11,23 +11,40 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
 
   return <>{children}</>;
 }
-
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route
-          path="/dashboard"
-          element={
-            <PrivateRoute>
-              <h1>Dashboard (pendiente)</h1>
-            </PrivateRoute>
-          }
+    <>
+      {/* Columna izquierda */}
+      <div className="w-full h-full">
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route
+              path="/dashboard"
+              element={
+                <PrivateRoute>
+                  <h1>Dashboard (pendiente)</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route path="*" element={<Navigate to="/login" />} />
+          </Routes>
+        </BrowserRouter>
+      </div>
+
+      {/* Columna derecha */}
+      <div className="w-full h-full">
+        <video
+          src="src\assets\video-IA-F.mp4"
+          autoPlay
+          loop
+          muted
+          className="w-full h-full object-cover"
         />
-        <Route path="*" element={<Navigate to="/login" />} />
-      </Routes>
-    </BrowserRouter>
+      </div>
+    </>
   );
 }
+
+

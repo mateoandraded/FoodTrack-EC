@@ -25,26 +25,27 @@ export default function Login() {
         }
     }
     return (
-        <div className="login-container">
-            <h1>Iniciar Sesión</h1>
+        <div className=" h-screen flex flex-col justify-center bg-white ">
+            <h1 className="text-center text-4xl">Bienvenido de nuevo</h1>
+            <h4 className="text-center text-gray-400 text-lg">Ingrese tu usuario y contraseña para acceder a tu cuenta</h4>
             {error && <p className="error"> {error} </p>}
-            <form onSubmit={handleSubmit}>
-                <div> 
-                    <label>Usuario</label>
-                    <input type="text" value={username} onChange={(e)=>setUsername(e.target.value)} required />
+            <form onSubmit={handleSubmit} className="m-15" >
+                <div className="flex flex-col"> 
+                    <label className="font-semibold mb-2" >Usuario</label>
+                    <input className="rounded-md border-1 border-gray-400 p-2 " type="text" value={username} onChange={(e)=>setUsername(e.target.value)} required placeholder="Escriba su usuario" />
                 </div>
-                <div>
-                    <label >Contraseña</label>
-                    <input type="password" 
+                <div className="flex flex-col">
+                    <label className="font-semibold  mt-2 mb-2" >Contraseña</label>
+                    <input className="rounded-md border-1 border-gray-400 p-2 " type="password" 
                     value={password}
-                    onChange={(e)=>setPassword(e.target.value)} required/>
+                    onChange={(e)=>setPassword(e.target.value)} required placeholder="Escriba su contraseña"/>
                 </div>
-                <button type="submit" disabled={loading}>
+                <button className="p-4 border-1 mt-8 w-full bg-[#2284AB] text-white font-semibold rounded-xl cursor-pointer " type="submit" disabled={loading}>
                     {loading ? "Cargando... ": 'Entrar'}
                 </button>
             </form>
-            <p>
-                ¿No tienes cuenta? <Link to="/register">Registrate</Link>
+            <p className="text-center">
+                ¿No tienes cuenta? <Link className="text-blue-500 font-semibold" to="/register">Registrate</Link>
             </p>
         </div>
     )
