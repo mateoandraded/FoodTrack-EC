@@ -106,6 +106,11 @@ export const meals = {
         headers: { 'Content-Type': 'multipart/form-data' },
     }),
 
+    uploadImage: (formData: FormData) =>
+        api.post<Meal>('/meals/analyze/', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        }),
+
     update: (id: number, data: Partial<Meal>) => api.put<Meal>(`/meals/${id}/`, data),
 
     delete: (id: number) => api.delete(`/meals/${id}/`),
