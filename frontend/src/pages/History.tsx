@@ -104,6 +104,18 @@ const History = () => {
 
   return (
     <div className="p-4 space-y-4 pb-20">
+      {/* Aviso de datos de ejemplo */}
+      <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 flex items-start space-x-3">
+        <svg className="w-5 h-5 text-purple-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <p className="text-sm font-semibold text-purple-800">Visualizando Datos de Ejemplo</p>
+          <p className="text-xs text-purple-700 mt-1">
+            Estos son datos de muestra. Registra tus comidas para ver tus estadísticas reales.
+          </p>
+        </div>
+      </div>
       {/* Total Summary Card - Moved to Top */}
       {filteredHistory.length > 0 && (
         <div className="bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-200 rounded-lg p-4 space-y-3">
