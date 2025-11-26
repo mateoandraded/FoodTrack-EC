@@ -64,4 +64,4 @@ class FoodItem(models.Model):
         verbose_name_plural = "Alimentos en Comidas" 
 
     def __str__(self):
-        return f"{self.food.name if self.food else "Uknown"}"
+        return f'{self.food.name if self.food else "Unknown"}'
