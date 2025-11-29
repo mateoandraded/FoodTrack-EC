@@ -179,7 +179,11 @@ No subir modelos al repo.
 
 Ejecutar:
 
+```console
+
 python -m src.pipeline.api --image data/images/test8.jpg --with-rag
+
+```
 
 ---
 
