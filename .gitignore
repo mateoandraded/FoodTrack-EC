@@ -1,0 +1,16 @@
+@"
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Datos y modelos locales (no versionar)
+data/**
+models/**
+*.pt
+*.h5
+
+# Mantener las carpetas vacías vivas
+!data/
+!models/
+"@ | Out-File -Encoding utf8 .gitignore
