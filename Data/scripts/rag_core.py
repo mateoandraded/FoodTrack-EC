@@ -1,196 +1,124 @@
-# scripts/rag_core.py
 import os
-import json
-import re
-from typing import List, Dict, Any, Optional
-
-from dotenv import load_dotenv
-load_dotenv()
-
 import chromadb
 from chromadb.utils import embedding_functions
-from openai import OpenAI
+from dotenv import load_dotenv
+from typing import List, Dict, Any, Optional
 
-OPENAI_KEY = os.getenv("OPENAI_API_KEY")
-CHROMA_PATH = os.getenv("CHROMA_PERSIST_DIR", "./chroma_db")
+load_dotenv()
+
+# Configuración
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CHROMA_PATH = os.path.join(BASE_DIR, "chroma_db")
 COLLECTION_NAME = "nutrition_db"
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
-# Inicializa clientes
-_openai_client = OpenAI(api_key=OPENAI_KEY)
-_chroma_client = chromadb.PersistentClient(path=CHROMA_PATH)
-# Nota: la colección fue creada con la misma OpenAIEmbeddingFunction en build_index
-collection = _chroma_client.get_collection(COLLECTION_NAME)
+# Inicialización de Cliente (Lazy loading para evitar errores al importar si no existe DB)
+_client = None
+_collection = None
 
-# --- Clasificador simple por reglas (rápido y sin costo extra) ---
-PROTEINAS = {
-    "res": ["res", "carne", "costilla", "mondongo", "bistec", "chuleta", "hornado"],
-    "cerdo": ["cerdo", "puerco", "chuleta", "cochino", "chancho"],
-    "pollo": ["pollo", "pavo"],
-    "pescado": ["pescado", "corvina", "tilapia", "merluza", "concha", "conchas"],
-    "mariscos": ["marisco", "mariscos", "cangrejo", "camarón", "camarones", "concha", "conchas", "conchaperl?"],
-    "vegetariano": ["vegetariano", "vegano", "sin carne", "sin carne"]
-}
+def get_collection():
+    global _client, _collection
+    if _collection is not None:
+        return _collection
+    
+    if not os.path.exists(CHROMA_PATH):
+        raise FileNotFoundError(f"No se encuentra la base de datos en {CHROMA_PATH}. Ejecuta build_rag_db.py primero.")
+    
+    if not OPENAI_API_KEY:
+        raise ValueError("OPENAI_API_KEY no configurada.")
 
-TIPOS_PLATO = {
-    "sopa": ["sopa", "caldo", "consomé"],
-    "seco": ["seco", "secos", "seco/"],
-    "aperitivo": ["aperitivo", "entrada", "picada"],
-    "postre": ["postre", "dulce"],
-    "bebida": ["bebida", "jugos", "licuado"],
-    "ensalada": ["ensalada"]
-}
+    try:
+        _client = chromadb.PersistentClient(path=CHROMA_PATH)
+        openai_ef = embedding_functions.OpenAIEmbeddingFunction(
+            api_key=OPENAI_API_KEY,
+            model_name="text-embedding-3-small"
+        )
+        _collection = _client.get_collection(name=COLLECTION_NAME, embedding_function=openai_ef)
+        return _collection
+    except Exception as e:
+        print(f"Error inicializando ChromaDB: {e}")
+        return None
 
-CARBS = {
-    "yuca": ["yuca", "mandioca", "cassava"],
-    "arroz": ["arroz"],
-    "papa": ["papa", "patata"],
-    "plátano verde": ["plátano verde", "platano verde", "verde"],
-    "choclo": ["choclo", "maíz", "maiz"],
-    "frijol": ["frijol", "frejol", "fréjol", "frijoles", "frejoles"]
-}
-
-def _match_dict(mapping: Dict[str, List[str]], text: str) -> Optional[str]:
-    text = text.lower()
-    for key, variants in mapping.items():
-        for v in variants:
-            if v in text:
-                return key
-    return None
-
-def classify_query(query: str) -> Dict[str, Optional[str]]:
-    q = query.lower()
-    tipo_proteina = _match_dict(PROTEINAS, q)
-    tipo_plato = _match_dict(TIPOS_PLATO, q)
-    carbohidrato = _match_dict(CARBS, q)
-    return {"tipo_proteina": tipo_proteina, "tipo_plato": tipo_plato, "carbohidrato": carbohidrato}
-
-# --- rerank helper ---
-def rerank_results(results: Dict[str, Any], query_lower: str):
-    scored = []
-    docs = results.get("documents", [[]])[0]
-    metas = results.get("metadatas", [[]])[0]
-    dists = results.get("distances", [[]])[0]
-    for i, doc in enumerate(docs):
-        meta = metas[i]
-        score = dists[i]
-        # Boost cuando el nombre contiene palabras de la query
-        if any(w in meta.get("nombre", "").lower() for w in query_lower.split()):
-            score *= 0.8
-        # Penaliza si chunk_type existe y no es overview (si tienes ese campo)
-        if meta.get("chunk_type") == "overview":
-            score *= 0.9
-        scored.append({"doc": doc, "meta": meta, "score": score})
-    scored.sort(key=lambda x: x["score"])
-    # Unificar por receta (nombre)
-    seen = set()
-    unique = []
-    for item in scored:
-        name = item["meta"].get("nombre")
-        if name not in seen:
-            seen.add(name)
-            unique.append(item)
-    return unique
-
-# --- SEARCH ---
-def search_nutrition(query: str, top_k: int = 5):
+def search_nutrition(query: str, top_k: int = 5) -> List[Dict]:
     """
-    Retorna top_k resultados relevantes como lista de dicts:
-    {
-      "nombre": ...,
-      "Tipo_Plato": ...,
-      "Tipo_Proteina": ...,
-      "calorias": ...,
-      "proteina": ...,
-      "carbohidratos": ...,
-      "grasas": ...,
-      "fibra": ...,
-      "contenido": <texto original indexado>,
-      "score": <distancia>
-    }
+    Busca alimentos nutricionales basados en una consulta de texto libre.
     """
-    filters = classify_query(query)
-    where_clause = None
-    where_clauses = []
-    if filters.get("tipo_proteina"):
-        where_clauses.append({"Tipo_Proteina": filters["tipo_proteina"].title()})
-    if filters.get("tipo_plato"):
-        where_clauses.append({"Tipo_Plato": filters["tipo_plato"].title()})
-    if len(where_clauses) == 1:
-        where_clause = where_clauses[0]
-    elif len(where_clauses) > 1:
-        where_clause = {"$and": where_clauses}
+    collection = get_collection()
+    if not collection:
+        return []
 
-    # Construir consulta semántica (dar peso al carbohidrato detectado)
-    semantic_query = query
-    if filters.get("carbohidrato"):
-        semantic_query = f"{query} {filters['carbohidrato']}"
+    try:
+        results = collection.query(
+            query_texts=[query],
+            n_results=top_k
+        )
+    except Exception as e:
+        print(f"Error durante la búsqueda: {e}")
+        return []
 
-    # Ejecutar query en Chroma
-    n_results = max(30, top_k * 6)
-    results = collection.query(
-        query_texts=[semantic_query],
-        n_results=n_results,
-        where=where_clause
-    )
+    # Procesar resultados
+    final_results = []
+    if results and results['documents']:
+        for i in range(len(results['documents'][0])):
+            meta = results['metadatas'][0][i]
+            doc = results['documents'][0][i]
+            dist = results['distances'][0][i] if 'distances' in results else 0
+            
+            final_results.append({
+                "nombre": meta.get("nombre"),
+                "descripcion": doc,
+                "macros": {
+                    "calorias": meta.get("calorias"),
+                    "proteina": meta.get("proteina"),
+                    "carbohidratos": meta.get("carbohidratos"),
+                    "grasas": meta.get("grasas"),
+                    "fibra": meta.get("fibra")
+                },
+                "score": dist # En Chroma, menor distancia es mejor
+            })
+            
+    return final_results
 
-    reranked = rerank_results(results, query.lower())
-    final = []
-    for item in reranked[:top_k]:
-        m = item["meta"]
-        final.append({
-            "nombre": m.get("nombre"),
-            "Tipo_Plato": m.get("Tipo_Plato"),
-            "Tipo_Proteina": m.get("Tipo_Proteina"),
-            "calorias": m.get("calorias"),
-            "proteina": m.get("proteina"),
-            "carbohidratos": m.get("carbohidratos"),
-            "grasas": m.get("grasas"),
-            "fibra": m.get("fibra"),
-            "contenido": item["doc"],
-            "relevance_score": item["score"]
-        })
-    return final
-
-# --- ENRICH ---
-def enrich_meal(food_name: str):
+def enrich_meal(food_name: str) -> Optional[Dict]:
     """
-    Busca la receta por nombre exacto (where) y devuelve el primer match con metadatos.
-    Si no encuentra, hace una búsqueda semántica corta.
+    Busca un alimento específico para enriquecer datos.
+    Intenta búsqueda exacta primero, luego semántica.
     """
-    # 1) intento exacto
-    results = collection.query(query_texts=[food_name], n_results=3, where={"nombre": food_name})
-    if results and results["documents"][0]:
-        meta = results["metadatas"][0][0]
+    collection = get_collection()
+    if not collection:
+        return None
+
+    # 1. Búsqueda Exacta (Filtrado por metadato)
+    try:
+        results = collection.query(
+            query_texts=[food_name],
+            n_results=1,
+            where={"nombre": food_name}
+        )
+        if results['documents'] and len(results['documents'][0]) > 0:
+            meta = results['metadatas'][0][0]
+            return {
+                "nombre": meta.get("nombre"),
+                "macros": {
+                    "calorias": meta.get("calorias"),
+                    "proteina": meta.get("proteina"),
+                    "carbohidratos": meta.get("carbohidratos"),
+                    "grasas": meta.get("grasas"),
+                    "fibra": meta.get("fibra")
+                },
+                "match_type": "exact"
+            }
+    except Exception:
+        pass # Fallback a semántica
+
+    # 2. Búsqueda Semántica (Top 1)
+    results = search_nutrition(food_name, top_k=1)
+    if results:
+        best_match = results[0]
         return {
-            "nombre": meta.get("nombre"),
-            "Tipo_Plato": meta.get("Tipo_Plato"),
-            "Tipo_Proteina": meta.get("Tipo_Proteina"),
-            "carbohidrato_base": meta.get("carbohidrato_base", None),
-            "nutricion": {
-                "calorias": meta.get("calorias"),
-                "proteina": meta.get("proteina"),
-                "carbohidratos": meta.get("carbohidratos"),
-                "grasas": meta.get("grasas"),
-                "fibra": meta.get("fibra"),
-            },
-            "contenido": results["documents"][0][0]
+            "nombre": best_match["nombre"],
+            "macros": best_match["macros"],
+            "match_type": "semantic"
         }
-    # 2) semántico
-    results = collection.query(query_texts=[food_name], n_results=3)
-    if results and results["documents"][0]:
-        meta = results["metadatas"][0][0]
-        return {
-            "nombre": meta.get("nombre"),
-            "Tipo_Plato": meta.get("Tipo_Plato"),
-            "Tipo_Proteina": meta.get("Tipo_Proteina"),
-            "carbohidrato_base": meta.get("carbohidrato_base", None),
-            "nutricion": {
-                "calorias": meta.get("calorias"),
-                "proteina": meta.get("proteina"),
-                "carbohidratos": meta.get("carbohidratos"),
-                "grasas": meta.get("grasas"),
-                "fibra": meta.get("fibra"),
-            },
-            "contenido": results["documents"][0][0]
-        }
+        
     return None
