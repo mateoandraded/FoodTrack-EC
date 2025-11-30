@@ -120,62 +120,58 @@ Búsqueda de texto libre para encontrar platos.
 **Ubicación:** `Data/scripts/recommendation_engine.py`
 
 **Integración:**
-Este es el "Asesor Inteligente". Se debe llamar, por ejemplo, antes de la cena o al planificar la semana. Toma el historial del usuario (analizado previamente por `analytics_engine`) y sus metas. 
+Este es el "Asesor Inteligente". Se debe llamar, por ejemplo, antes de la cena o al planificar la semana. Toma el historial del usuario (analizado previamente por `analytics_engine`) y sus metas.
 
-**Lógica Mejorada (Multi-Objetivo):**
-El motor no solo ve un problema a la vez. Detecta combinaciones complejas:
-*   **Proteína + Fibra bajas**: Sugiere platos con carne Y menestra/vegetales.
-*   **Proteína baja + Grasa alta**: Sugiere proteínas magras (pescado/pollo) a la plancha.
-*   **Déficit Calórico**: Sugiere platos contundentes para recuperar energía.
+**Características Clave:**
+1.  **Lógica Multi-Objetivo**: No solo ve un problema a la vez. Detecta combinaciones (ej: "Falta Proteína" Y "Exceso de Grasa") y busca platos que resuelvan ambos.
+2.  **Context-Aware (Ingredientes)**: Analiza qué comió el usuario recientemente (ej: "Encebollado") y extrae ingredientes clave ("albacora", "yuca") para buscar variantes similares pero nutricionalmente mejores.
+3.  **Filtro Anti-Repetición**: Si el usuario ya comió "Bolón" hoy, el sistema lo elimina de las sugerencias para asegurar variedad.
 
 #### Función: `get_smart_recommendations(df, user_goals)`
-Analiza el historial y sugiere 5 platos para equilibrar la dieta.
 
 **Ejemplo de Input:**
-*   `df`: Historial con el Encebollado (bajo en proteína para todo el día).
-*   `user_goals`: `{'protein': 100, ...}`
+El usuario comió un **Encebollado** (bajo en proteína para todo el día) y un **Ceviche** recientemente.
+```python
+# DataFrame de historial
+[
+  { "name": "Encebollado", "protein": 23.5, "fats": 14.2, ... },
+  { "name": "Ceviche de Camarón", ... }
+]
+
+# Metas
+user_goals = {'protein': 100, 'calories': 2000}
+```
+
+**Proceso Interno (Lo que hace el motor):**
+1.  Detecta: `low_protein` (Falta proteína) + `high_fat` (Quizás comió algo grasoso antes).
+2.  Contexto: Ve "Encebollado" y "Ceviche" -> Extrae keywords: *"albacora", "camarón"*.
+3.  Genera Query IA: *"Plato ecuatoriano alto en proteína y bajo en grasa albacora, camarón"*.
+4.  Filtra: Elimina "Encebollado" y "Ceviche" de los resultados.
 
 **Ejemplo de Output (JSON):**
-El sistema detecta "Bajo en Proteína" y sugiere:
+Devuelve 5 platos únicos que cumplen los criterios y no se han comido hoy.
 ```json
 [
   {
-    "plato": "Seco de Carne",
-    "motivo": "Bajo en Proteína",
+    "plato": "Corviche de Pescado",
+    "motivo": "Corregir: alto en proteína y bajo en grasa",
     "macros": {
       "calorias": 450,
-      "proteina": 35.0,
-      "carbohidratos": 20.0,
-      "grasas": 15.0,
+      "proteina": 18.0,
+      "carbohidratos": 50.0,
+      "grasas": 20.0,
       "fibra": 3.0
     },
-    "score_relevancia": 0.42
+    "score_relevancia": 0.92
   },
   {
-    "plato": "Parrillada Mixta",
-    "motivo": "Bajo en Proteína",
-    "macros": { "..." },
-    "score_relevancia": 0.45
+    "plato": "Sopa Marinera",
+    "motivo": "Corregir: alto en proteína y bajo en grasa",
+    "macros": { ... },
+    "score_relevancia": 0.89
   }
 ]
 ```
 
 ---
 
-## ⚙️ Configuración
-
-1.  **Variables de Entorno**: Asegúrate de tener un archivo `.env` en la raíz con:
-    ```bash
-    OPENAI_API_KEY=sk-...
-    ```
-2.  **Base de Datos Vectorial**:
-    *   La carpeta `chroma_db/` debe existir en `Data/scripts/`.
-    *   Si no existe, ejecutar: `python Data/scripts/build_rag_db.py`.
-
-## 🧪 Testing
-
-Para verificar que todo funciona, puedes ejecutar el script de integración:
-```bash
-python Data/scripts/integration_test.py
-```
-Este script simula un día de comidas y prueba todas las funciones, imprimiendo los resultados en consola.
