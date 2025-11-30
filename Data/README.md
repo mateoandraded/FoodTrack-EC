@@ -120,7 +120,13 @@ Búsqueda de texto libre para encontrar platos.
 **Ubicación:** `Data/scripts/recommendation_engine.py`
 
 **Integración:**
-Este es el "Asesor Inteligente". Se debe llamar, por ejemplo, antes de la cena o al planificar la semana. Toma el historial del usuario (analizado previamente por `analytics_engine`) y sus metas. Si detecta que el usuario comió poca proteína en el día (ej: solo comió el Encebollado y nada más), buscará en la base de datos platos altos en proteína y bajos en grasa para compensar, devolviendo 5 sugerencias específicas.
+Este es el "Asesor Inteligente". Se debe llamar, por ejemplo, antes de la cena o al planificar la semana. Toma el historial del usuario (analizado previamente por `analytics_engine`) y sus metas. 
+
+**Lógica Mejorada (Multi-Objetivo):**
+El motor no solo ve un problema a la vez. Detecta combinaciones complejas:
+*   **Proteína + Fibra bajas**: Sugiere platos con carne Y menestra/vegetales.
+*   **Proteína baja + Grasa alta**: Sugiere proteínas magras (pescado/pollo) a la plancha.
+*   **Déficit Calórico**: Sugiere platos contundentes para recuperar energía.
 
 #### Función: `get_smart_recommendations(df, user_goals)`
 Analiza el historial y sugiere 5 platos para equilibrar la dieta.

@@ -50,6 +50,26 @@ def detect_patterns(df, weekly_metrics, user_goals=None):
         total_cals = day_stat['calories']
         if total_cals == 0: continue
 
+        # 0. Balance Calórico (Déficit o Superávit)
+        cal_goal = user_goals.get('calories', 2000)
+        
+        # Déficit Riesgoso (< 80%)
+        if total_cals < cal_goal * 0.8:
+            patterns.append({
+                'type': 'calorie_deficit',
+                'date': date_str,
+                'message': f"Consumo calórico muy bajo ({total_cals:.0f} kcal). Meta: {cal_goal}",
+                'severity': 'high'
+            })
+        # Superávit Excesivo (> 115%)
+        elif total_cals > cal_goal * 1.15:
+            patterns.append({
+                'type': 'calorie_surplus',
+                'date': date_str,
+                'message': f"Exceso calórico significativo ({total_cals:.0f} kcal). Meta: {cal_goal}",
+                'severity': 'medium'
+            })
+
         # 1. Bajo en Proteína (< 15% de calorías totales)
         prot_cals = day_stat['protein'] * 4
         prot_pct = (prot_cals / total_cals) * 100
