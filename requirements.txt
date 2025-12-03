@@ -1,0 +1,19 @@
+# Core TF/Keras compatibles en Windows
+tensorflow==2.10.1
+keras==2.10.0
+numpy==1.23.5
+h5py==3.7.0
+tensorboard==2.10.1
+protobuf==3.19.6
+
+# Ultralytics + OpenCV (ya los tienes)
+ultralytics
+opencv-python
+
+# RAG
+chromadb>=0.5,<0.6
+openai>=1.0.0
+tiktoken
+pandas
+beautifulsoup4
+lxml
