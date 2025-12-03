@@ -18,9 +18,11 @@ import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = BASE_DIR.parent  # Raíz del proyecto (un nivel arriba de backend/)
 
 env = Env()
-env.read_env(os.path.join(BASE_DIR,".env"))
+# Leer .env desde la raíz del proyecto (donde está requirements.txt, models/, src/, etc)
+env.read_env(os.path.join(PROJECT_ROOT, ".env"))
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/

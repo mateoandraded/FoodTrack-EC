@@ -28,7 +28,7 @@ Acabo de integrar TODO el sistema de detección de platos con IA. Aquí está lo
 
 ### 1. Configurar Variables de Entorno
 
-#### Backend (.env en la raíz del proyecto)
+#### Raíz del Proyecto (.env)
 
 ```bash
 # Copiar el template
@@ -38,11 +38,21 @@ cp .env.example .env
 nano .env  # o usar tu editor favorito
 ```
 
-Contenido del `.env`:
+**IMPORTANTE**: Contenido del `.env` (editar con tu API key real):
 ```env
-OPENAI_API_KEY=sk-proj-TU_API_KEY_AQUI
+# OpenAI (OBLIGATORIO)
+OPENAI_API_KEY=sk-proj-TU_API_KEY_REAL_AQUI
+
+# Django
 DEBUG=True
-SECRET_KEY=tu-secret-key-django
+SECRET_KEY=django-insecure-da2$%ev7q6bhw-!zllo0qh8=^^5z_-sye%v+=)uhn2@+b9r&_&
+
+# MySQL
+DB_NAME=FoodTrack_EC
+DB_USER=root
+DB_PASSWORD=admin  # Cambiar si usas otra contraseña
+DB_HOST=localhost
+DB_PORT=3306
 ```
 
 #### Frontend (.env en frontend/)
@@ -52,7 +62,7 @@ cd frontend
 cp .env.example .env
 ```
 
-Contenido del `frontend/.env`:
+Contenido del `frontend/.env` (ya está correcto):
 ```env
 VITE_API_URL=http://localhost:8000
 ```

@@ -30,24 +30,33 @@ Todos los componentes de detección de platos con IA están integrados y listos 
 
 ### 1. Configurar Variables de Entorno
 
-#### Backend (.env en la raíz)
+#### Raíz del Proyecto (.env)
 ```bash
+# Copiar el template
 cp .env.example .env
+
+# Editar y agregar tu API key de OpenAI
+nano .env  # o tu editor favorito
 ```
 
-Editar `.env` y agregar:
+**IMPORTANTE**: Editar `.env` y agregar tu **API key real de OpenAI**:
 ```env
-# OpenAI API Key (OBLIGATORIO)
-OPENAI_API_KEY=sk-proj-TU_API_KEY_AQUI
+# ========================================
+# FOODTRACK-EC - Variables de Entorno
+# ========================================
 
-# Django
+# ----- OpenAI (OBLIGATORIO para IA) -----
+OPENAI_API_KEY=sk-proj-TU_API_KEY_REAL_AQUI  # ← CAMBIAR ESTO
+
+# ----- Django Settings -----
 DEBUG=True
-SECRET_KEY=tu-secret-key-aqui
+SECRET_KEY=django-insecure-da2$%ev7q6bhw-!zllo0qh8=^^5z_-sye%v+=)uhn2@+b9r&_&
+ALLOWED_HOSTS=localhost,127.0.0.1
 
-# MySQL
-DB_NAME=foodtrack_db
+# ----- MySQL Database -----
+DB_NAME=FoodTrack_EC
 DB_USER=root
-DB_PASSWORD=tu_password_mysql
+DB_PASSWORD=admin  # ← Cambiar si tu MySQL tiene otra contraseña
 DB_HOST=localhost
 DB_PORT=3306
 ```
@@ -58,7 +67,7 @@ cd frontend
 cp .env.example .env
 ```
 
-Contenido de `frontend/.env`:
+Contenido de `frontend/.env` (ya está correcto por defecto):
 ```env
 VITE_API_URL=http://localhost:8000
 ```
