@@ -1,9 +1,36 @@
 import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Camera, Search, Sparkles } from 'lucide-react';
+import CameraCapture from '../components/CameraCapture';
+import DetectionResultModal from '../components/DetectionResultModal';
+import { mealService, DetectionResult } from '../services/mealService';
 
 const Plates = () => {
   const [activeFilter, setActiveFilter] = useState('Todos');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showCamera, setShowCamera] = useState(false);
+  const [detectionResult, setDetectionResult] = useState<DetectionResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [mealTypeForDetection, setMealTypeForDetection] = useState<string>('lunch');
+
+  const handleCapture = async (imageFile: File) => {
+    setLoading(true);
+
+    try {
+      const result = await mealService.detectFromPhoto(
+        imageFile,
+        mealTypeForDetection,
+        true // with_rag=true
+      );
+
+      setDetectionResult(result);
+      setShowCamera(false);
+    } catch (error) {
+      console.error('Error detectando plato:', error);
+      alert('Error al procesar la imagen. Intenta de nuevo.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const dishes = [
     {
@@ -200,10 +227,29 @@ const Plates = () => {
 
   return (
     <div className="p-4 md:p-6 space-y-3 md:space-y-4 pb-20">
+      {/* Botón flotante para capturar foto */}
+      <div className="fixed bottom-20 right-4 z-40">
+        <button
+          onClick={() => setShowCamera(true)}
+          className="bg-[#2284AB] text-white p-4 rounded-full shadow-lg hover:bg-[#1a6a8a] transition-all animate-pulse"
+        >
+          <Camera size={24} />
+        </button>
+      </div>
+
       {/* Section Title */}
       <div className="mb-2 md:mb-4">
         <h2 className="text-xl md:text-2xl font-bold text-gray-800">Platos Típicos</h2>
         <p className="text-xs md:text-sm text-gray-600">Gastronomía ecuatoriana</p>
+      </div>
+
+      {/* Banner de Detección IA */}
+      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-4 text-white">
+        <div className="flex items-center gap-2 mb-2">
+          <Sparkles size={20} />
+          <h3 className="font-bold">Detección Inteligente de Platos</h3>
+        </div>
+        <p className="text-sm">Toma una foto de tu comida y descubre automáticamente su información nutricional</p>
       </div>
 
       {/* Search Bar */}
@@ -281,6 +327,33 @@ const Plates = () => {
       {filteredDishes.length === 0 && (
         <div className="bg-white rounded-lg shadow-sm p-8 text-center">
           <p className="text-gray-500">No hay platos que coincidan con tu búsqueda</p>
+        </div>
+      )}
+
+      {/* Modal de Cámara */}
+      {showCamera && (
+        <CameraCapture
+          onCapture={handleCapture}
+          onClose={() => setShowCamera(false)}
+        />
+      )}
+
+      {/* Modal de Resultado de Detección */}
+      {detectionResult && (
+        <DetectionResultModal
+          result={detectionResult}
+          onClose={() => setDetectionResult(null)}
+        />
+      )}
+
+      {/* Loading Overlay */}
+      {loading && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#2284AB] mx-auto"></div>
+            <p className="mt-4 text-gray-700">Detectando plato...</p>
+            <p className="text-sm text-gray-500 mt-2">Esto puede tomar unos segundos</p>
+          </div>
         </div>
       )}
     </div>
