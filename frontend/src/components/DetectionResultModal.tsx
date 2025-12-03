@@ -1,4 +1,4 @@
-import { DetectionResult } from '../services/mealService';
+import type { DetectionResult } from '../services/mealService';
 import { X, Check } from 'lucide-react';
 
 interface Props {

@@ -2,18 +2,32 @@ import os
 import shutil
 import pandas as pd
 import chromadb
-from chromadb.utils import embedding_functions
+from openai import OpenAI
 from dotenv import load_dotenv
-
-# Cargar variables de entorno (.env)
-load_dotenv()
 
 # Configuración
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.abspath(os.path.join(BASE_DIR, "..", ".."))
+
+# Cargar variables de entorno desde la raíz del proyecto
+load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 CSV_PATH = os.path.join(BASE_DIR, "..", "data", "processed", "new_ecuadorian_foods_clean.csv")
 CHROMA_PATH = os.path.join(BASE_DIR, "chroma_db")
 COLLECTION_NAME = "nutrition_db"
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+# Función personalizada de embedding compatible con OpenAI 1.0+
+class CustomOpenAIEmbeddingFunction:
+    def __init__(self, api_key: str, model_name: str = "text-embedding-3-small"):
+        self.client = OpenAI(api_key=api_key)
+        self.model_name = model_name
+
+    def __call__(self, input: list[str]) -> list[list[float]]:
+        response = self.client.embeddings.create(
+            input=input,
+            model=self.model_name
+        )
+        return [item.embedding for item in response.data]
 
 def build_db():
     print("--- Iniciando Construcción de Base de Datos Vectorial (RAG) ---")
@@ -50,11 +64,11 @@ def build_db():
 
     print("Inicializando cliente ChromaDB...")
     client = chromadb.PersistentClient(path=CHROMA_PATH)
-    openai_ef = embedding_functions.OpenAIEmbeddingFunction(
+    openai_ef = CustomOpenAIEmbeddingFunction(
         api_key=OPENAI_API_KEY,
         model_name="text-embedding-3-small" # Modelo eficiente y barato
     )
-    
+
     collection = client.create_collection(name=COLLECTION_NAME, embedding_function=openai_ef)
 
     # 4. Preparar Documentos para Indexar

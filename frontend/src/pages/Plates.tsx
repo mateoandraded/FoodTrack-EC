@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Camera, Search, Sparkles } from 'lucide-react';
 import CameraCapture from '../components/CameraCapture';
 import DetectionResultModal from '../components/DetectionResultModal';
-import { mealService, DetectionResult } from '../services/mealService';
+import { mealService } from '../services/mealService';
+import type { DetectionResult } from '../services/mealService';
 
 const Plates = () => {
   const [activeFilter, setActiveFilter] = useState('Todos');

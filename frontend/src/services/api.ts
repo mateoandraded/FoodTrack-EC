@@ -107,7 +107,7 @@ export const meals = {
     }),
 
     uploadImage: (formData: FormData) =>
-        api.post<Meal>('/meals/analyze/', formData, {
+        api.post<Meal>('/meals/detect_from_photo/', formData, {
             headers: { 'Content-Type': 'multipart/form-data' },
         }),
 

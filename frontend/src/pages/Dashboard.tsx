@@ -198,8 +198,9 @@ export default function Dashboard() {
     setUploadingImage(true);
     try {
       const formData = new FormData();
-      formData.append('image', imageFile);
-      formData.append('timestamp', new Date().toISOString());
+      formData.append('photo', imageFile);
+      formData.append('meal_type', 'other');
+      formData.append('with_rag', 'true');
 
       const response = await meals.uploadImage(formData);
 

@@ -1,7 +1,7 @@
 import pandas as pd
 import random
-import analytics_engine
-import rag_core
+from . import analytics_engine
+from . import rag_core
 import os
 
 # Cargar Data Maestra para buscar ingredientes

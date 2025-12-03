@@ -68,20 +68,25 @@ class DailyStatisticsViewSet(viewsets.ReadOnlyModelViewSet):
 
         serializer = self.get_serializer(stats_queryset, many=True)
 
+        stats_list = list(stats_queryset.values(
+            'total_calories', 'total_protein', 'total_carbs', 'total_fats', 'total_meals'
+        ))
+
+        total_days = len(stats_list)
         monthly_summary = {
             'period': f'{month_ago} - {today}',
             'daily_stats': serializer.data,
-            'summary': stats_queryset.aggregate(
-                total_calories=Sum('total_calories'),
-                total_protein=Sum('total_protein'),
-                total_carbs=Sum('total_carbs'),
-                total_fats=Sum('total_fats'),
-                total_meals=Sum('total_meals'),
-                avg_calories=Avg('total_calories'),
-                avg_protein=Avg('total_protein'),
-                avg_carbs=Avg('total_carbs'),
-                avg_fats=Avg('total_fats'),
-            )
+            'summary': {
+                'total_calories': sum(s['total_calories'] for s in stats_list),
+                'total_protein': sum(s['total_protein'] for s in stats_list),
+                'total_carbs': sum(s['total_carbs'] for s in stats_list),
+                'total_fats': sum(s['total_fats'] for s in stats_list),
+                'total_meals': sum(s['total_meals'] for s in stats_list),
+                'avg_calories': sum(s['total_calories'] for s in stats_list) / total_days if total_days > 0 else 0,
+                'avg_protein': sum(s['total_protein'] for s in stats_list) / total_days if total_days > 0 else 0,
+                'avg_carbs': sum(s['total_carbs'] for s in stats_list) / total_days if total_days > 0 else 0,
+                'avg_fats': sum(s['total_fats'] for s in stats_list) / total_days if total_days > 0 else 0,
+            }
         }
         return Response(monthly_summary)
 

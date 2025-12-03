@@ -34,7 +34,7 @@ def process_image_json(
     vgg_topk: int = 1,
     vgg_fallback_min_top1: float = 0.50,
     classify_crops: bool = True,
-    with_rag: bool = False,            # <<< NUEVO: integrar RAG y devolverlo en el JSON
+    with_rag: bool = False,
 ) -> Dict[str, Any]:
     """
     Entrada: ruta a imagen.
@@ -54,9 +54,8 @@ def process_image_json(
     yolo_w = str(yolo_weights or YOLO_MODEL)
     vgg_w  = str(vgg_weights or VGG_MODEL)
 
-    # --- YOLO ---
     t_pre = time.time()
-    processed_path = preprocess_image(str(img_path))  # guarda solo en temp interno
+    processed_path = preprocess_image(str(img_path))
     t1 = time.time()
 
     yolo = YOLO(yolo_w)
@@ -92,42 +91,55 @@ def process_image_json(
         "meta": {}
     }
 
-    # --- VGG según condición ---
-    # guardaremos rutas temporales de crops para borrarlas luego
     _tmp_files: List[Path] = []
+    vgg_available = os.path.exists(vgg_w)
+
     try:
         if not yolo_ok:
-            clf = VGGClassifier(vgg_w)
-            topk = clf.topk(str(img_path), k=max(1, vgg_topk))
-            top1_lbl, top1_sc = topk[0]
-            decision = "unknown" if top1_sc < vgg_fallback_min_top1 else "vgg_accept"
-            payload["mode"] = "vgg_fallback"
-            payload["vgg_fallback"] = {
-                "topk": [{"label": n, "score": s} for n, s in topk],
-                "min_top1": vgg_fallback_min_top1,
-                "decision": decision
-            }
+            if vgg_available:
+                try:
+                    clf = VGGClassifier(vgg_w)
+                    topk = clf.topk(str(img_path), k=max(1, vgg_topk))
+                    top1_lbl, top1_sc = topk[0]
+                    decision = "unknown" if top1_sc < vgg_fallback_min_top1 else "vgg_accept"
+                    payload["mode"] = "vgg_fallback"
+                    payload["vgg_fallback"] = {
+                        "topk": [{"label": n, "score": s} for n, s in topk],
+                        "min_top1": vgg_fallback_min_top1,
+                        "decision": decision
+                    }
+                except Exception as e:
+                    payload["mode"] = "yolo"
+                    payload["vgg_fallback"] = {"error": f"VGG model error: {str(e)}"}
+            else:
+                payload["mode"] = "yolo"
+                payload["vgg_fallback"] = {"error": "VGG model not available"}
         else:
-            payload["mode"] = "yolo+vgg" if classify_crops else "yolo"
-            if classify_crops:
-                clf = VGGClassifier(vgg_w)
-                img_bgr = cv2.imread(str(img_path))
-                for d in dets:
-                    x1,y1,x2,y2 = d["bbox"]
-                    crop = img_bgr[max(0,y1):max(0,y2), max(0,x1):max(0,x2)]
-                    if crop.size > 0:
-                        tmp = TEMP_DIR / f"crop_{uuid.uuid4().hex}.jpg"
-                        tmp.parent.mkdir(parents=True, exist_ok=True)
-                        cv2.imwrite(str(tmp), crop)  # temp solo para reutilizar el preproc del clasificador
-                        _tmp_files.append(tmp)
-                        topk = clf.topk(str(tmp), k=max(1, vgg_topk))
-                        d["vgg_label"] = topk[0][0]
-                        d["vgg_score"] = float(topk[0][1])
-                    else:
+            payload["mode"] = "yolo+vgg" if (classify_crops and vgg_available) else "yolo"
+            if classify_crops and vgg_available:
+                try:
+                    clf = VGGClassifier(vgg_w)
+                    img_bgr = cv2.imread(str(img_path))
+                    for d in dets:
+                        x1,y1,x2,y2 = d["bbox"]
+                        crop = img_bgr[max(0,y1):max(0,y2), max(0,x1):max(0,x2)]
+                        if crop.size > 0:
+                            tmp = TEMP_DIR / f"crop_{uuid.uuid4().hex}.jpg"
+                            tmp.parent.mkdir(parents=True, exist_ok=True)
+                            cv2.imwrite(str(tmp), crop)
+                            _tmp_files.append(tmp)
+                            topk = clf.topk(str(tmp), k=max(1, vgg_topk))
+                            d["vgg_label"] = topk[0][0]
+                            d["vgg_score"] = float(topk[0][1])
+                        else:
+                            d["vgg_label"] = None
+                            d["vgg_score"] = None
+                except Exception as e:
+                    payload["mode"] = "yolo"
+                    for d in dets:
                         d["vgg_label"] = None
                         d["vgg_score"] = None
     finally:
-        # limpieza de archivos temporales de crops
         for p in _tmp_files:
             try:
                 os.remove(p)
@@ -144,26 +156,21 @@ def process_image_json(
         }
     }
 
-    # --- RAG opcional (embebido en el JSON) ---
     if with_rag:
         try:
-            # elegir el mejor plato según el modo
             dish, score = None, None
             if payload["mode"] == "yolo+vgg" and payload["yolo"]["raw"]:
-                # priorizamos vgg_score; si no, usamos conf de YOLO
                 top = sorted(payload["yolo"]["raw"], key=lambda d: float(d.get("vgg_score", d["conf"] or 0.0)), reverse=True)[0]
                 dish = top.get("vgg_label") or top.get("class_name")
                 score = float(top.get("vgg_score") or top.get("conf") or 0.0)
             elif payload["mode"] == "vgg_fallback":
                 top = payload["vgg_fallback"]["topk"][0]
                 dish, score = top["label"], float(top["score"])
-            # si mode=="yolo" puro, podemos usar el class_name
             elif payload["mode"] == "yolo" and payload["yolo"]["raw"]:
                 top = max(payload["yolo"]["raw"], key=lambda d: d["conf"])
                 dish, score = top["class_name"], float(top["conf"])
 
             if dish:
-                # import tardío para no cargar RAG si no se usa
                 from src.rag.rag_integration import rag_analyze
                 payload["rag"] = rag_analyze(dish, score)
             else:
@@ -184,14 +191,12 @@ def process_image_bytes_json(image_bytes: bytes, **kwargs) -> Dict[str, Any]:
     if img is None:
         raise ValueError("Bytes no corresponden a una imagen válida")
 
-    # guardamos temporalmente para reutilizar el mismo flujo (no se expone al usuario)
     tmp = TEMP_DIR / f"upload_{uuid.uuid4().hex}.jpg"
     tmp.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(tmp), img)
     return process_image_json(str(tmp), **kwargs)
 
 
-# ===== CLI para probar desde terminal =====
 if __name__ == "__main__":
     import argparse, json
 
@@ -210,7 +215,7 @@ if __name__ == "__main__":
     g.add_argument("--no-classify-crops", dest="classify_crops", action="store_false", help="NO clasificar recortes YOLO con VGG")
     ap.set_defaults(classify_crops=True)
 
-    ap.add_argument("--with-rag", action="store_true", help="Agrega análisis RAG+GPT al JSON")  # <<< NUEVO
+    ap.add_argument("--with-rag", action="store_true", help="Agrega análisis RAG+GPT al JSON")
 
     args = ap.parse_args()
 
@@ -223,7 +228,7 @@ if __name__ == "__main__":
         vgg_topk=args.vgg_topk,
         vgg_fallback_min_top1=args.vgg_min_top1,
         classify_crops=args.classify_crops,
-        with_rag=args.with_rag,    # <<< NUEVO
+        with_rag=args.with_rag,
     )
 
     print(json.dumps(result, ensure_ascii=False, indent=2))
