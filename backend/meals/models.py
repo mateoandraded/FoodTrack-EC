@@ -38,7 +38,7 @@ class Meal(models.Model):
     estimated_fats = models.FloatField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at =  models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-eaten_at"]

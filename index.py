@@ -15,7 +15,6 @@ def main():
         classify_crops=True,   # True: VGG etiqueta cada bbox de YOLO
     )
 
-    # imprime exactamente lo que devolvería tu backend
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":

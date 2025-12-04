@@ -230,15 +230,19 @@ def rag_lookup(label: str) -> Optional[Dict[str, Any]]:
             if enriched:
                 return enriched
         if hasattr(core, "search_nutrition"):
-            found = core.search_nutrition(q)
-            if found:
+            found_list = core.search_nutrition(q, top_k=1)
+            if found_list and len(found_list) > 0:
+                found = found_list[0]
                 return {
                     "match_type": "semantic",
                     "nombre": found.get("nombre", q),
                     "macros": found.get("macros", {}),
                     "context": found
                 }
-    except Exception:
+    except Exception as e:
+        print(f"Error en RAG Chroma: {e}")
+        import traceback
+        traceback.print_exc()
         pass  # cae al CSV
 
     # 2) Fallback CSV

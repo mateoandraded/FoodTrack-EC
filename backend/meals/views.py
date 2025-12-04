@@ -125,11 +125,18 @@ class MealViewSet(viewsets.ModelViewSet):
 
     def _update_meal_totals(self, meal):
         food_items = meal.food_items.all()
-        meal.estimated_calories = int(sum(item.calories for item in food_items))
-        meal.estimated_protein = sum(item.protein for item in food_items)
-        meal.estimated_carbs = sum(item.carbs for item in food_items)
-        meal.estimated_fats = sum(item.fats for item in food_items)
-        meal.analysis_status = 'completed' if food_items.exists() else 'pending'
+        if food_items.exists():
+            meal.estimated_calories = int(sum(item.calories for item in food_items))
+            meal.estimated_protein = float(sum(item.protein for item in food_items))
+            meal.estimated_carbs = float(sum(item.carbs for item in food_items))
+            meal.estimated_fats = float(sum(item.fats for item in food_items))
+            meal.analysis_status = 'completed'
+        else:
+            meal.estimated_calories = None
+            meal.estimated_protein = None
+            meal.estimated_carbs = None
+            meal.estimated_fats = None
+            meal.analysis_status = 'pending'
         meal.save()
 
     @action(detail=False, methods=['post'])
@@ -176,10 +183,20 @@ class MealViewSet(viewsets.ModelViewSet):
             macros = None
             dish_name = None
 
-            if 'rag' in detection_result and detection_result['rag'].get('found', True):
+            if 'rag' in detection_result:
                 rag_data = detection_result['rag']
-                macros = rag_data.get('macros', {})
-                dish_name = rag_data.get('name', 'Plato detectado')
+                # Verificar si se encontró el plato
+                if rag_data.get('found') is not False and 'error' not in rag_data:
+                    # El RAG retorna los macros en context_used.macros
+                    context_used = rag_data.get('context_used', {})
+                    macros = context_used.get('macros', {})
+                    dish_name = rag_data.get('name', 'Plato detectado')
+
+            # Si no hay RAG o no se encontró, intentar extraer del YOLO/VGG
+            if not dish_name and 'yolo' in detection_result:
+                yolo_labels = detection_result['yolo'].get('labels', [])
+                if yolo_labels:
+                    dish_name = yolo_labels[0]
 
             # 3. Crear Meal en la base de datos
             meal = Meal.objects.create(
@@ -188,10 +205,10 @@ class MealViewSet(viewsets.ModelViewSet):
                 description=dish_name or 'Plato detectado',
                 analysis_status='completed',
                 detected_foods=detection_result,
-                estimated_calories=macros.get('calorias') if macros else None,
-                estimated_protein=macros.get('proteina') if macros else None,
-                estimated_carbs=macros.get('carbohidratos') if macros else None,
-                estimated_fats=macros.get('grasas') if macros else None
+                estimated_calories=int(macros.get('calorias', 0)) if macros and macros.get('calorias') else None,
+                estimated_protein=float(macros.get('proteina', 0)) if macros and macros.get('proteina') else None,
+                estimated_carbs=float(macros.get('carbohidratos', 0)) if macros and macros.get('carbohidratos') else None,
+                estimated_fats=float(macros.get('grasas', 0)) if macros and macros.get('grasas') else None
             )
 
             # Guardar la foto

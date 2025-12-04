@@ -20,105 +20,131 @@ def get_collection():
     global _client, _collection
     if _collection is not None:
         return _collection
-    
+
     if not os.path.exists(CHROMA_PATH):
         raise FileNotFoundError(f"No se encuentra la base de datos en {CHROMA_PATH}. Ejecuta build_rag_db.py primero.")
-    
-    if not OPENAI_API_KEY:
-        raise ValueError("OPENAI_API_KEY no configurada.")
 
     try:
-        _client = chromadb.PersistentClient(path=CHROMA_PATH)
-        openai_ef = embedding_functions.OpenAIEmbeddingFunction(
-            api_key=OPENAI_API_KEY,
-            model_name="text-embedding-3-small"
+        from chromadb.config import Settings
+
+        _client = chromadb.PersistentClient(
+            path=CHROMA_PATH,
+            settings=Settings(anonymized_telemetry=False)
         )
-        _collection = _client.get_collection(name=COLLECTION_NAME, embedding_function=openai_ef)
+
+        # Obtener colección SIN embedding function para queries de metadata
+        _collection = _client.get_collection(name=COLLECTION_NAME)
         return _collection
     except Exception as e:
         print(f"Error inicializando ChromaDB: {e}")
+        import traceback
+        traceback.print_exc()
         return None
 
 def search_nutrition(query: str, top_k: int = 5) -> List[Dict]:
     """
     Busca alimentos nutricionales basados en una consulta de texto libre.
+    Usa búsqueda por nombre en metadata en lugar de embeddings.
     """
     collection = get_collection()
     if not collection:
         return []
 
     try:
-        results = collection.query(
-            query_texts=[query],
-            n_results=top_k
-        )
+        # Normalizar query
+        query_lower = query.lower().strip()
+
+        # Obtener todos los datos
+        all_data = collection.get()
+
+        # Buscar coincidencias por nombre
+        matches = []
+        if all_data and all_data['metadatas']:
+            for i, meta in enumerate(all_data['metadatas']):
+                nombre = str(meta.get('nombre', '')).lower()
+
+                # Calcular similitud simple
+                if query_lower in nombre or nombre in query_lower:
+                    score = 1.0 if query_lower == nombre else 0.8
+                else:
+                    # Búsqueda por palabras
+                    query_words = set(query_lower.split())
+                    nombre_words = set(nombre.split())
+                    common_words = query_words & nombre_words
+                    if common_words:
+                        score = len(common_words) / max(len(query_words), len(nombre_words))
+                    else:
+                        continue
+
+                matches.append({
+                    "nombre": meta.get("nombre"),
+                    "descripcion": all_data['documents'][i] if 'documents' in all_data else "",
+                    "macros": {
+                        "calorias": meta.get("calorias"),
+                        "proteina": meta.get("proteina"),
+                        "carbohidratos": meta.get("carbohidratos"),
+                        "grasas": meta.get("grasas"),
+                        "fibra": meta.get("fibra")
+                    },
+                    "score": 1.0 - score  # Invertir para que menor sea mejor (como distancia)
+                })
+
+        # Ordenar por score y retornar top_k
+        matches.sort(key=lambda x: x['score'])
+        return matches[:top_k]
+
     except Exception as e:
         print(f"Error durante la búsqueda: {e}")
+        import traceback
+        traceback.print_exc()
         return []
-
-    # Procesar resultados
-    final_results = []
-    if results and results['documents']:
-        for i in range(len(results['documents'][0])):
-            meta = results['metadatas'][0][i]
-            doc = results['documents'][0][i]
-            dist = results['distances'][0][i] if 'distances' in results else 0
-            
-            final_results.append({
-                "nombre": meta.get("nombre"),
-                "descripcion": doc,
-                "macros": {
-                    "calorias": meta.get("calorias"),
-                    "proteina": meta.get("proteina"),
-                    "carbohidratos": meta.get("carbohidratos"),
-                    "grasas": meta.get("grasas"),
-                    "fibra": meta.get("fibra")
-                },
-                "score": dist # En Chroma, menor distancia es mejor
-            })
-            
-    return final_results
 
 def enrich_meal(food_name: str) -> Optional[Dict]:
     """
     Busca un alimento específico para enriquecer datos.
-    Intenta búsqueda exacta primero, luego semántica.
+    Usa búsqueda por nombre en metadata.
     """
     collection = get_collection()
     if not collection:
         return None
 
-    # 1. Búsqueda Exacta (Filtrado por metadato)
     try:
-        results = collection.query(
-            query_texts=[food_name],
-            n_results=1,
-            where={"nombre": food_name}
-        )
-        if results['documents'] and len(results['documents'][0]) > 0:
-            meta = results['metadatas'][0][0]
-            return {
-                "nombre": meta.get("nombre"),
-                "macros": {
-                    "calorias": meta.get("calorias"),
-                    "proteina": meta.get("proteina"),
-                    "carbohidratos": meta.get("carbohidratos"),
-                    "grasas": meta.get("grasas"),
-                    "fibra": meta.get("fibra")
-                },
-                "match_type": "exact"
-            }
-    except Exception:
-        pass # Fallback a semántica
+        # Normalizar nombre
+        food_name_lower = food_name.lower().strip()
 
-    # 2. Búsqueda Semántica (Top 1)
-    results = search_nutrition(food_name, top_k=1)
-    if results:
-        best_match = results[0]
-        return {
-            "nombre": best_match["nombre"],
-            "macros": best_match["macros"],
-            "match_type": "semantic"
-        }
-        
+        # Obtener todos los datos
+        all_data = collection.get()
+
+        # Buscar coincidencia exacta primero
+        if all_data and all_data['metadatas']:
+            for meta in all_data['metadatas']:
+                nombre = str(meta.get('nombre', '')).lower()
+                if nombre == food_name_lower:
+                    return {
+                        "nombre": meta.get("nombre"),
+                        "macros": {
+                            "calorias": meta.get("calorias"),
+                            "proteina": meta.get("proteina"),
+                            "carbohidratos": meta.get("carbohidratos"),
+                            "grasas": meta.get("grasas"),
+                            "fibra": meta.get("fibra")
+                        },
+                        "match_type": "exact"
+                    }
+
+        # Si no hay coincidencia exacta, usar búsqueda por similitud
+        results = search_nutrition(food_name, top_k=1)
+        if results:
+            best_match = results[0]
+            return {
+                "nombre": best_match["nombre"],
+                "macros": best_match["macros"],
+                "match_type": "semantic"
+            }
+
+    except Exception as e:
+        print(f"Error en enrich_meal: {e}")
+        import traceback
+        traceback.print_exc()
+
     return None
