@@ -41,6 +41,14 @@ export default function Dashboard() {
   const [statsPeriod, setStatsPeriod] = useState<"week" | "month">("week");
   const [usingMockData, setUsingMockData] = useState(false);
 
+  // Estados para contenido dinámico con GPT
+  const [suggestedMeals, setSuggestedMeals] = useState<any[]>([]);
+  const [nutritionTips, setNutritionTips] = useState<string[]>([]);
+  const [loadingRecommendations, setLoadingRecommendations] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [weeklyReport, setWeeklyReport] = useState<any>(null);
+  const [loadingReport, setLoadingReport] = useState(false);
+
   const dailyGoals = {
     calories: 2000,
     protein: 150,
@@ -50,6 +58,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     loadTodayStats();
+    loadDynamicContent();
   }, []);
 
   useEffect(() => {
@@ -66,6 +75,48 @@ export default function Dashboard() {
       console.error("Error al cargar estadísticas:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadDynamicContent = async () => {
+    setLoadingRecommendations(true);
+    try {
+      // Cargar plan de comidas y consejos dinámicos con GPT
+      const [mealPlanRes, tipsRes] = await Promise.all([
+        meals.getDailyMealPlan(),
+        meals.getNutritionTips()
+      ]);
+
+      if (mealPlanRes.data?.plan) {
+        setSuggestedMeals(mealPlanRes.data.plan);
+      }
+
+      if (tipsRes.data?.tips) {
+        setNutritionTips(tipsRes.data.tips);
+      }
+    } catch (error) {
+      console.error("Error al cargar contenido dinámico:", error);
+      // Mantener valores vacíos en caso de error, se mostrarán fallbacks
+    } finally {
+      setLoadingRecommendations(false);
+    }
+  };
+
+  const generateWeeklyReport = async () => {
+    setLoadingReport(true);
+    setShowReportModal(true);
+    try {
+      const response = await meals.getWeeklyReport();
+
+      if (response.data?.report) {
+        setWeeklyReport(response.data);
+      }
+    } catch (error) {
+      console.error("Error al generar reporte:", error);
+      alert("Error al generar el reporte. Por favor intenta de nuevo.");
+      setShowReportModal(false);
+    } finally {
+      setLoadingReport(false);
     }
   };
 
@@ -229,21 +280,26 @@ export default function Dashboard() {
     event.target.value = '';
   };
 
-  const nutritionTips = [
-    "Bebe al menos 8 vasos de agua al día para mantenerte hidratado",
-    "Incluye proteínas en cada comida para mantener la saciedad",
-    "Come 5 porciones de frutas y verduras diarias",
-    "Evita los alimentos procesados y prefiere comida natural",
-    "Planifica tus comidas con anticipación para evitar decisiones impulsivas",
+  // Fallback para cuando no hay datos de GPT
+  const defaultNutritionTips = [
+    "Mantén una hidratación adecuada bebiendo al menos 8 vasos de agua al día",
+    "Incluye proteínas en cada comida para mantener la saciedad y masa muscular",
+    "Consume 5 porciones de frutas y verduras diarias para obtener vitaminas y fibra",
+    "Prefiere alimentos naturales y evita los ultraprocesados",
+    "Planifica tus comidas con anticipación para tomar mejores decisiones alimenticias",
   ];
 
-  const suggestedMeals = [
-    { time: "Desayuno (7:00 AM)", meal: "Avena con frutas y frutos secos", calories: 350 },
-    { time: "Media Mañana (10:00 AM)", meal: "Yogurt griego con miel", calories: 150 },
-    { time: "Almuerzo (1:00 PM)", meal: "Pollo a la plancha con ensalada y arroz integral", calories: 550 },
-    { time: "Merienda (4:00 PM)", meal: "Frutas frescas y almendras", calories: 200 },
-    { time: "Cena (7:00 PM)", meal: "Pescado al horno con vegetales", calories: 450 },
+  const defaultSuggestedMeals = [
+    { time: "Desayuno (7:00 AM)", meal: "Avena con frutas y frutos secos", calories: 350, reason: "Comida balanceada para comenzar el día" },
+    { time: "Media Mañana (10:00 AM)", meal: "Yogurt griego con miel", calories: 150, reason: "Snack ligero rico en proteína" },
+    { time: "Almuerzo (1:00 PM)", meal: "Pollo a la plancha con ensalada y arroz integral", calories: 550, reason: "Comida principal balanceada" },
+    { time: "Merienda (4:00 PM)", meal: "Frutas frescas y almendras", calories: 200, reason: "Snack saludable con grasas buenas" },
+    { time: "Cena (7:00 PM)", meal: "Pescado al horno con vegetales", calories: 450, reason: "Cena ligera rica en omega-3" },
   ];
+
+  // Usar datos dinámicos si están disponibles, sino usar fallback
+  const displayedTips = nutritionTips.length > 0 ? nutritionTips : defaultNutritionTips;
+  const displayedMeals = suggestedMeals.length > 0 ? suggestedMeals : defaultSuggestedMeals;
 
   if (loading) {
     return (
@@ -270,15 +326,27 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        <button
-          onClick={handleLogout}
-          className="bg-slate-600 hover:bg-slate-500 px-4 py-2 rounded-md font-medium transition flex items-center space-x-2"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          <span className="hidden md:inline">Salir</span>
-        </button>
+        <div className="flex items-center space-x-2">
+          <button
+            onClick={generateWeeklyReport}
+            className="bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-md font-medium transition flex items-center space-x-2 text-sm"
+            title="Generar reporte semanal con IA"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span className="hidden md:inline">Reporte</span>
+          </button>
+          <button
+            onClick={handleLogout}
+            className="bg-slate-600 hover:bg-slate-500 px-3 py-2 rounded-md font-medium transition flex items-center space-x-2 text-sm"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span className="hidden md:inline">Salir</span>
+          </button>
+        </div>
       </div>
 
       {/* Contenido Principal */}
@@ -399,33 +467,46 @@ export default function Dashboard() {
 
             {/* Plan Sugerido */}
             <div className="bg-white rounded-lg shadow p-5 border border-gray-200">
-              <div className="flex items-center space-x-2 mb-4">
-                <div className="w-9 h-9 bg-indigo-600 rounded-md flex items-center justify-center">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-2">
+                  <div className="w-9 h-9 bg-indigo-600 rounded-md flex items-center justify-center">
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-800">Plan del día</h2>
+                    <p className="text-xs text-gray-500">
+                      {loadingRecommendations ? 'Generando con IA...' : 'Recomendaciones personalizadas'}
+                    </p>
+                  </div>
+                </div>
+                {loadingRecommendations && (
+                  <svg className="animate-spin h-5 w-5 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-800">Plan del día</h2>
-                  <p className="text-xs text-gray-500">Comidas recomendadas</p>
-                </div>
+                )}
               </div>
               <div className="space-y-2">
-                {suggestedMeals.map((item, index) => (
+                {displayedMeals.map((item, index) => (
                   <div
                     key={index}
                     className="flex justify-between items-center p-3 bg-gray-50 rounded-md hover:bg-gray-100 transition border border-gray-200"
                   >
-                    <div className="flex items-center space-x-2">
-                      <div className="w-9 h-9 bg-white rounded flex items-center justify-center border border-gray-200">
+                    <div className="flex items-center space-x-2 flex-1 min-w-0">
+                      <div className="w-9 h-9 bg-white rounded flex items-center justify-center border border-gray-200 shrink-0">
                         <span className="text-lg">{['🌅', '☕', '🍽️', '🍎', '🌙'][index]}</span>
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="font-medium text-gray-800 text-sm">{item.time}</p>
-                        <p className="text-xs text-gray-600">{item.meal}</p>
+                        <p className="text-xs text-gray-600 truncate">{item.meal}</p>
+                        {item.reason && (
+                          <p className="text-xs text-indigo-600 mt-0.5 truncate">{item.reason}</p>
+                        )}
                       </div>
                     </div>
-                    <div className="bg-white px-2 py-1 rounded border border-gray-200">
+                    <div className="bg-white px-2 py-1 rounded border border-gray-200 shrink-0 ml-2">
                       <span className="text-xs font-semibold text-gray-700">{item.calories} kcal</span>
                     </div>
                   </div>
@@ -435,19 +516,29 @@ export default function Dashboard() {
 
             {/* Consejos de Nutrición */}
             <div className="bg-white rounded-lg shadow p-5 border border-gray-200">
-              <div className="flex items-center space-x-2 mb-4">
-                <div className="w-9 h-9 bg-teal-700 rounded-md flex items-center justify-center">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-2">
+                  <div className="w-9 h-9 bg-teal-700 rounded-md flex items-center justify-center">
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-800">Consejos</h2>
+                    <p className="text-xs text-gray-500">
+                      {loadingRecommendations ? 'Generando con IA...' : 'Personalizados para ti'}
+                    </p>
+                  </div>
+                </div>
+                {loadingRecommendations && (
+                  <svg className="animate-spin h-5 w-5 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-800">Consejos</h2>
-                  <p className="text-xs text-gray-500">Tips de nutrición</p>
-                </div>
+                )}
               </div>
               <div className="space-y-2">
-                {nutritionTips.map((tip, index) => (
+                {displayedTips.map((tip, index) => (
                   <div key={index} className="flex items-start space-x-2 p-3 bg-teal-50 rounded-md border border-teal-200">
                     <div className="shrink-0 w-7 h-7 bg-teal-600 rounded flex items-center justify-center text-white text-xs font-semibold">
                       {index + 1}
@@ -1041,6 +1132,168 @@ export default function Dashboard() {
           onCapture={handleImageCapture}
           onClose={() => setShowCamera(false)}
         />
+      )}
+
+      {/* Modal de Reporte Semanal */}
+      {showReportModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-t-lg">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <div>
+                    <h2 className="text-2xl font-bold">Reporte Semanal</h2>
+                    <p className="text-sm text-indigo-100">Análisis generado con IA</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowReportModal(false)}
+                  className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6">
+              {loadingReport ? (
+                <div className="flex flex-col items-center justify-center py-12">
+                  <svg className="animate-spin h-12 w-12 text-indigo-600 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <p className="text-gray-600 text-lg font-semibold">Generando tu reporte personalizado...</p>
+                  <p className="text-gray-500 text-sm mt-2">Analizando tus datos con IA</p>
+                </div>
+              ) : weeklyReport ? (
+                <div className="space-y-6">
+                  {/* Resumen General */}
+                  <div className="bg-blue-50 rounded-lg p-5 border border-blue-200">
+                    <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                      <svg className="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      Resumen
+                    </h3>
+                    <p className="text-gray-700 leading-relaxed">{weeklyReport.report.summary}</p>
+                  </div>
+
+                  {/* Datos Semanales */}
+                  <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
+                    <h3 className="text-lg font-bold text-gray-800 mb-3">Estadísticas de la Semana</h3>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-white p-3 rounded border">
+                        <p className="text-sm text-gray-600">Calorías Totales</p>
+                        <p className="text-xl font-bold text-indigo-600">{weeklyReport.weekly_data.total_calories.toLocaleString()}</p>
+                      </div>
+                      <div className="bg-white p-3 rounded border">
+                        <p className="text-sm text-gray-600">Promedio Diario</p>
+                        <p className="text-xl font-bold text-indigo-600">{Math.round(weeklyReport.weekly_data.avg_daily_calories)}</p>
+                      </div>
+                      <div className="bg-white p-3 rounded border">
+                        <p className="text-sm text-gray-600">Comidas Registradas</p>
+                        <p className="text-xl font-bold text-indigo-600">{weeklyReport.weekly_data.meals_count}</p>
+                      </div>
+                      <div className="bg-white p-3 rounded border">
+                        <p className="text-sm text-gray-600">Proteína Total</p>
+                        <p className="text-xl font-bold text-indigo-600">{Math.round(weeklyReport.weekly_data.total_protein)}g</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Logros */}
+                  {weeklyReport.report.achievements && weeklyReport.report.achievements.length > 0 && (
+                    <div className="bg-green-50 rounded-lg p-5 border border-green-200">
+                      <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <svg className="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Logros de la Semana
+                      </h3>
+                      <ul className="space-y-2">
+                        {weeklyReport.report.achievements.map((achievement: string, index: number) => (
+                          <li key={index} className="flex items-start space-x-2">
+                            <span className="text-green-600 mt-1">✓</span>
+                            <span className="text-gray-700">{achievement}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Áreas de Mejora */}
+                  {weeklyReport.report.areas_to_improve && weeklyReport.report.areas_to_improve.length > 0 && (
+                    <div className="bg-yellow-50 rounded-lg p-5 border border-yellow-200">
+                      <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <svg className="w-5 h-5 mr-2 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        Áreas de Mejora
+                      </h3>
+                      <ul className="space-y-2">
+                        {weeklyReport.report.areas_to_improve.map((area: string, index: number) => (
+                          <li key={index} className="flex items-start space-x-2">
+                            <span className="text-yellow-600 mt-1">⚠</span>
+                            <span className="text-gray-700">{area}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Recomendaciones */}
+                  {weeklyReport.report.recommendations && weeklyReport.report.recommendations.length > 0 && (
+                    <div className="bg-purple-50 rounded-lg p-5 border border-purple-200">
+                      <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <svg className="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        Recomendaciones
+                      </h3>
+                      <ul className="space-y-2">
+                        {weeklyReport.report.recommendations.map((rec: string, index: number) => (
+                          <li key={index} className="flex items-start space-x-2">
+                            <span className="text-purple-600 mt-1">💡</span>
+                            <span className="text-gray-700">{rec}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Objetivos para la Próxima Semana */}
+                  {weeklyReport.report.next_week_goals && weeklyReport.report.next_week_goals.length > 0 && (
+                    <div className="bg-indigo-50 rounded-lg p-5 border border-indigo-200">
+                      <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <svg className="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                        Objetivos para la Próxima Semana
+                      </h3>
+                      <ul className="space-y-2">
+                        {weeklyReport.report.next_week_goals.map((goal: string, index: number) => (
+                          <li key={index} className="flex items-start space-x-2">
+                            <span className="text-indigo-600 mt-1">🎯</span>
+                            <span className="text-gray-700">{goal}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">No se pudo generar el reporte</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

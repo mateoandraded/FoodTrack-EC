@@ -94,7 +94,7 @@ export const nutrition = {
     getRegions: () => api.get<Record<string, string>>('/nutrition/regions/'),
 };
 
-// MEALS 
+// MEALS
 
 export const meals = {
     getAll: (params?: { meal_type?: string; analysis_status?: string }) =>
@@ -126,6 +126,16 @@ export const meals = {
 
     removeFoodItem: (mealId: number, itemId: number) =>
         api.delete(`/meals/${mealId}/remove_food_item/?item_id=${itemId}`),
+
+    // Nuevos endpoints con GPT
+    getDailyMealPlan: () => api.get('/meals/daily_meal_plan/'),
+
+    getNutritionTips: () => api.get('/meals/nutrition_tips/'),
+
+    getWeeklyReport: () => api.get('/meals/weekly_report/'),
+
+    getDishRecommendations: (region?: string) =>
+        api.get('/meals/dish_recommendations/', { params: { region } }),
 };
 
 // ANALYTICS 

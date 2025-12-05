@@ -1,89 +1,78 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, ChevronRight } from 'lucide-react';
 import DishDetailModal from '../components/DishDetailModal';
+import { meals } from '../services/api';
 
 const History = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDish, setSelectedDish] = useState<any>(null);
+  const [historyItems, setHistoryItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const historyItems = [
-    {
-      id: 1,
-      name: 'Encebollado',
-      description: 'Sopa de pescado albacora con yuca, tomate y cebolla encurtida.',
-      confidence: 94,
-      calories: 380,
-      time: 'Hace 2h',
-      date: new Date(Date.now() - 2 * 60 * 60 * 1000),
-      image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=100&h=100&fit=crop',
-      nutrition: {
-        calories: 380,
-        protein: 28,
-        carbs: 35,
-        fat: 12,
-        fiber: 6
-      },
-      ingredients: ['Pescado', 'Yuca', 'Cebolla', 'Tomate', 'Limón'],
-      servingSize: '1 plato (350g)'
-    },
-    {
-      id: 2,
-      name: 'Ceviche',
-      description: 'Camarón marinado en limón con tomate y cebolla morada.',
-      confidence: 91,
-      calories: 220,
-      time: 'Ayer',
-      date: new Date(Date.now() - 24 * 60 * 60 * 1000),
-      image: 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=100&h=100&fit=crop',
-      nutrition: {
-        calories: 220,
-        protein: 24,
-        carbs: 18,
-        fat: 6,
-        fiber: 3
-      },
-      ingredients: ['Camarón', 'Limón', 'Tomate', 'Cebolla', 'Cilantro'],
-      servingSize: '1 porción (250g)'
-    },
-    {
-      id: 3,
-      name: 'Hornado',
-      description: 'Cerdo asado al horno con mote, papas y aguacate.',
-      confidence: 88,
-      calories: 450,
-      time: 'Hace 2 días',
-      date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=100&h=100&fit=crop',
-      nutrition: {
-        calories: 450,
-        protein: 32,
-        carbs: 28,
-        fat: 22,
-        fiber: 4
-      },
-      ingredients: ['Cerdo', 'Mote', 'Papas', 'Aguacate', 'Ají'],
-      servingSize: '1 porción (300g)'
-    },
-    {
-      id: 4,
-      name: 'Guatita',
-      description: 'Mondongo en salsa de maní con papa y achiote.',
-      confidence: 86,
-      calories: 320,
-      time: 'Hace 3 días',
-      date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-      image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=100&h=100&fit=crop',
-      nutrition: {
-        calories: 320,
-        protein: 26,
-        carbs: 30,
-        fat: 10,
-        fiber: 5
-      },
-      ingredients: ['Mondongo', 'Maní', 'Papa', 'Achiote', 'Cebolla'],
-      servingSize: '1 plato (350g)'
+  useEffect(() => {
+    loadHistory();
+  }, []);
+
+  const loadHistory = async () => {
+    setLoading(true);
+    try {
+      const response = await meals.getAll();
+
+      if (response.data?.results) {
+        // Formatear datos del backend
+        const formattedHistory = response.data.results.map((meal: any) => {
+          const timeAgo = getTimeAgo(new Date(meal.eaten_at));
+
+          return {
+            id: meal.id,
+            name: meal.description || 'Plato sin nombre',
+            description: meal.description || '',
+            confidence: 90, // Podríamos agregar esto al modelo si es necesario
+            calories: meal.estimated_calories || 0,
+            time: timeAgo,
+            date: new Date(meal.eaten_at),
+            image: meal.photo || 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=100&h=100&fit=crop',
+            nutrition: {
+              calories: meal.estimated_calories || 0,
+              protein: meal.estimated_protein || 0,
+              carbs: meal.estimated_carbs || 0,
+              fat: meal.estimated_fats || 0,
+              fiber: 0
+            },
+            ingredients: [],
+            servingSize: '1 porción',
+            meal_type: meal.meal_type
+          };
+        });
+
+        setHistoryItems(formattedHistory);
+      }
+    } catch (error) {
+      console.error('Error al cargar historial:', error);
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
+
+  const getTimeAgo = (date: Date) => {
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 60) {
+      return `Hace ${diffMins} min`;
+    } else if (diffHours < 24) {
+      return `Hace ${diffHours}h`;
+    } else if (diffDays === 1) {
+      return 'Ayer';
+    } else if (diffDays < 7) {
+      return `Hace ${diffDays} días`;
+    } else {
+      return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    }
+  };
 
   // Ordenar por fecha más reciente primero
   const sortedItems = [...historyItems].sort((a, b) => b.date.getTime() - a.date.getTime());
@@ -102,20 +91,24 @@ const History = () => {
     return 'bg-orange-100 text-orange-700';
   };
 
-  return (
-    <div className="p-4 space-y-4 pb-20">
-      {/* Aviso de datos de ejemplo */}
-      <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 flex items-start space-x-3">
-        <svg className="w-5 h-5 text-purple-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <div>
-          <p className="text-sm font-semibold text-purple-800">Visualizando Datos de Ejemplo</p>
-          <p className="text-xs text-purple-700 mt-1">
-            Estos son datos de muestra. Registra tus comidas para ver tus estadísticas reales.
-          </p>
+  if (loading) {
+    return (
+      <div className="p-4 space-y-4 pb-20">
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <svg className="animate-spin h-12 w-12 mx-auto text-[#2284AB]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p className="mt-4 text-gray-600">Cargando tu historial...</p>
+          </div>
         </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="p-4 space-y-4 pb-20">
       {/* Total Summary Card - Moved to Top */}
       {filteredHistory.length > 0 && (
         <div className="bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-200 rounded-lg p-4 space-y-3">
@@ -190,9 +183,19 @@ const History = () => {
         ))}
       </div>
 
-      {filteredHistory.length === 0 && (
+      {filteredHistory.length === 0 && historyItems.length === 0 && (
         <div className="bg-white rounded-lg shadow-sm p-8 text-center">
-          <p className="text-gray-500">No hay platos encontrados</p>
+          <svg className="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p className="text-gray-500 mb-2">No hay comidas registradas aún</p>
+          <p className="text-sm text-gray-400">Comienza a registrar tus comidas para ver tu historial</p>
+        </div>
+      )}
+
+      {filteredHistory.length === 0 && historyItems.length > 0 && (
+        <div className="bg-white rounded-lg shadow-sm p-8 text-center">
+          <p className="text-gray-500">No hay platos que coincidan con tu búsqueda</p>
         </div>
       )}
 

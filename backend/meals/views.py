@@ -13,6 +13,7 @@ from .services import (
     AnalyticsService,
     RecommendationService
 )
+from .openai_service import OpenAIRecommendationService
 
 
 class MealViewSet(viewsets.ModelViewSet):
@@ -287,6 +288,191 @@ class MealViewSet(viewsets.ModelViewSet):
         try:
             results = NutritionSearchService.search(query, top_k=top_k)
             return Response(results)
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=False, methods=['get'])
+    def daily_meal_plan(self, request):
+        """
+        Genera un plan de comidas personalizado para el día usando GPT
+
+        GET /api/meals/daily_meal_plan/
+        """
+        try:
+            # Obtener estadísticas del día actual
+            today = timezone.now().date()
+            today_meals = self.get_queryset().filter(eaten_at__date=today)
+
+            user_stats = {
+                'consumed_calories': sum(m.estimated_calories or 0 for m in today_meals),
+                'consumed_protein': sum(m.estimated_protein or 0 for m in today_meals),
+                'consumed_carbs': sum(m.estimated_carbs or 0 for m in today_meals),
+                'consumed_fats': sum(m.estimated_fats or 0 for m in today_meals),
+                'meals_eaten_today': [m.description for m in today_meals if m.description]
+            }
+
+            # Obtener objetivos del usuario (usar valores por defecto si no tiene perfil personalizado)
+            user_goals = {
+                'daily_calories': 2000,
+                'daily_protein': 150,
+                'daily_carbs': 250,
+                'daily_fats': 65
+            }
+
+            # Generar plan con GPT
+            meal_plan = OpenAIRecommendationService.generate_daily_meal_plan(
+                user_stats, user_goals
+            )
+
+            return Response({
+                'plan': meal_plan,
+                'user_stats': user_stats,
+                'user_goals': user_goals
+            })
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=False, methods=['get'])
+    def nutrition_tips(self, request):
+        """
+        Genera consejos de nutrición personalizados usando GPT
+
+        GET /api/meals/nutrition_tips/
+        """
+        try:
+            # Obtener estadísticas del día actual
+            today = timezone.now().date()
+            today_meals = self.get_queryset().filter(eaten_at__date=today)
+
+            user_stats = {
+                'consumed_calories': sum(m.estimated_calories or 0 for m in today_meals),
+                'consumed_protein': sum(m.estimated_protein or 0 for m in today_meals),
+                'consumed_carbs': sum(m.estimated_carbs or 0 for m in today_meals),
+                'consumed_fats': sum(m.estimated_fats or 0 for m in today_meals),
+            }
+
+            # Obtener historial reciente
+            week_ago = timezone.now() - timedelta(days=7)
+            recent_meals = self.get_queryset().filter(eaten_at__gte=week_ago)
+            user_history = [
+                {
+                    'name': m.description,
+                    'calories': m.estimated_calories or 0,
+                    'date': m.eaten_at.isoformat()
+                }
+                for m in recent_meals
+            ]
+
+            # Generar consejos con GPT
+            tips = OpenAIRecommendationService.generate_nutrition_tips(
+                user_stats, user_history
+            )
+
+            return Response({'tips': tips})
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=False, methods=['get'])
+    def weekly_report(self, request):
+        """
+        Genera un reporte semanal completo con análisis de GPT
+
+        GET /api/meals/weekly_report/
+        """
+        try:
+            # Obtener datos de la semana
+            today = timezone.now().date()
+            week_ago = today - timedelta(days=7)
+            week_meals = self.get_queryset().filter(eaten_at__date__gte=week_ago)
+
+            total_calories = sum(m.estimated_calories or 0 for m in week_meals)
+            total_protein = sum(m.estimated_protein or 0 for m in week_meals)
+            total_carbs = sum(m.estimated_carbs or 0 for m in week_meals)
+            total_fats = sum(m.estimated_fats or 0 for m in week_meals)
+            meals_count = week_meals.count()
+
+            weekly_data = {
+                'total_calories': total_calories,
+                'avg_daily_calories': total_calories / 7 if meals_count > 0 else 0,
+                'total_protein': total_protein,
+                'total_carbs': total_carbs,
+                'total_fats': total_fats,
+                'meals_count': meals_count
+            }
+
+            user_goals = {
+                'daily_calories': 2000,
+                'daily_protein': 150,
+                'daily_carbs': 250,
+                'daily_fats': 65
+            }
+
+            # Generar reporte con GPT
+            report = OpenAIRecommendationService.generate_weekly_report(
+                weekly_data, user_goals
+            )
+
+            return Response({
+                'report': report,
+                'weekly_data': weekly_data
+            })
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=False, methods=['get'])
+    def dish_recommendations(self, request):
+        """
+        Genera recomendaciones de platos específicos usando GPT
+
+        GET /api/meals/dish_recommendations/?region=Costa
+        """
+        try:
+            # Obtener historial del usuario
+            week_ago = timezone.now() - timedelta(days=14)
+            recent_meals = self.get_queryset().filter(eaten_at__gte=week_ago)
+            user_history = [m.description for m in recent_meals if m.description]
+
+            # Obtener macros del día actual
+            today = timezone.now().date()
+            today_meals = self.get_queryset().filter(eaten_at__date=today)
+            current_macros = {
+                'calories': sum(m.estimated_calories or 0 for m in today_meals),
+                'protein': sum(m.estimated_protein or 0 for m in today_meals),
+                'carbs': sum(m.estimated_carbs or 0 for m in today_meals),
+                'fats': sum(m.estimated_fats or 0 for m in today_meals),
+            }
+
+            goals = {
+                'daily_calories': 2000,
+                'daily_protein': 150,
+                'daily_carbs': 250,
+                'daily_fats': 65
+            }
+
+            region_preference = request.query_params.get('region', None)
+
+            # Generar recomendaciones con GPT
+            dishes = OpenAIRecommendationService.generate_dish_recommendations(
+                user_history, current_macros, goals, region_preference
+            )
+
+            return Response({'recommendations': dishes})
+
         except Exception as e:
             return Response(
                 {'error': str(e)},
