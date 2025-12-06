@@ -38,15 +38,12 @@ export default function Login() {
     return (
         <div className="min-h-screen bg-stone-100 flex items-center justify-center p-4">
             <div className="w-full max-w-md">
-                {/* Logo/Icon Section */}
-                <div className="text-center mb-6">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-700 rounded-lg shadow mb-3">
-                        <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                    </div>
-                    <h1 className="text-2xl font-semibold text-gray-800 mb-1">Bienvenido de nuevo</h1>
-                    <p className="text-sm text-gray-600">Ingresa tus credenciales</p>
+                <div className="text-center mb-10 mt-4">
+                    <h1 className="text-6xl font-bold text-black tracking-tighter mb-4" style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}>
+                        FoodTrackEC
+                    </h1>
+                    <h2 className="text-lg font-medium text-gray-500">Bienvenido de nuevo</h2>
+                    <p className="text-xs text-gray-400">Ingresa tus credenciales</p>
                 </div>
 
                 {/* Form Card */}
@@ -72,7 +69,7 @@ export default function Login() {
                                 className="w-full rounded-md border border-gray-300 p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-slate-500 focus:border-slate-500 transition"
                                 type="text"
                                 value={username}
-                                onChange={(e)=>setUsername(e.target.value)}
+                                onChange={(e) => setUsername(e.target.value)}
                                 required
                                 placeholder="Tu usuario"
                             />
@@ -89,7 +86,7 @@ export default function Login() {
                                 className="w-full rounded-md border border-gray-300 p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-slate-500 focus:border-slate-500 transition"
                                 type="password"
                                 value={password}
-                                onChange={(e)=>setPassword(e.target.value)}
+                                onChange={(e) => setPassword(e.target.value)}
                                 required
                                 placeholder="Tu contraseña"
                             />
@@ -112,7 +109,7 @@ export default function Login() {
                         </div>
 
                         <button
-                            className="w-full bg-slate-700 text-white font-medium py-2.5 rounded-md hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-sm mt-5"
+                            className="w-full nature-gradient text-white font-bold py-3 rounded-lg hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg mt-5 tracking-wide"
                             type="submit"
                             disabled={loading}
                         >

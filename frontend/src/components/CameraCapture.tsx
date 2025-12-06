@@ -174,7 +174,7 @@ export default function CameraCapture({ onCapture, onClose }: CameraCaptureProps
             </button>
             <button
               onClick={confirmPhoto}
-              className="flex-1 bg-[#2284AB] text-white py-3 rounded-lg font-semibold hover:bg-[#1a6a8a] transition-colors"
+              className="flex-1 nature-gradient text-white py-3 rounded-lg font-semibold hover:opacity-90 transition shadow-md"
             >
               Usar esta foto
             </button>

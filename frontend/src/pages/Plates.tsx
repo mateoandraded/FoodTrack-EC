@@ -89,7 +89,7 @@ const Plates = () => {
       <div className="fixed bottom-20 right-4 z-40">
         <button
           onClick={() => setShowCamera(true)}
-          className="bg-[#2284AB] text-white p-4 rounded-full shadow-lg hover:bg-[#1a6a8a] transition-all animate-pulse"
+          className="nature-gradient text-white p-4 rounded-full shadow-lg hover:opacity-90 transition-all animate-pulse"
         >
           <Camera size={24} />
         </button>
@@ -125,11 +125,10 @@ const Plates = () => {
         {filters.map((filter) => (
           <button
             key={filter}
-            className={`px-3 md:px-4 py-1 md:py-2 rounded-full font-semibold text-xs md:text-sm whitespace-nowrap transition-all ${
-              activeFilter === filter
-                ? 'bg-[#2284AB] text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            }`}
+            className={`px-3 md:px-4 py-1 md:py-2 rounded-full font-semibold text-xs md:text-sm whitespace-nowrap transition-all ${activeFilter === filter
+              ? 'bg-[#2284AB] text-white'
+              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
             onClick={() => setActiveFilter(filter)}
           >
             {filter}

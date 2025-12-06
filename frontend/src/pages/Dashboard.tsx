@@ -11,14 +11,13 @@ import {
   Line,
   BarChart,
   Bar,
-  PieChart,
-  Pie,
-  Cell,
+  RadialBarChart,
+  RadialBar,
+  Legend,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
 } from "recharts";
 
@@ -312,10 +311,10 @@ export default function Dashboard() {
   return (
     <div className="h-screen bg-stone-50 flex flex-col">
       {/* Header */}
-      <div className="bg-slate-700 text-white p-5 shadow flex items-start border-b-2 border-slate-800">
+      <div className="bg-emerald-900 text-white p-5 shadow flex items-start border-b-2 border-emerald-950">
         <div className="flex-1">
           <div className="flex items-center space-x-3 mb-1">
-            <div className="w-11 h-11 bg-slate-600 rounded-lg flex items-center justify-center">
+            <div className="w-11 h-11 bg-emerald-800 rounded-lg flex items-center justify-center">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
@@ -329,7 +328,7 @@ export default function Dashboard() {
         <div className="flex items-center space-x-2">
           <button
             onClick={generateWeeklyReport}
-            className="bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-md font-medium transition flex items-center space-x-2 text-sm"
+            className="nature-gradient hover:opacity-90 px-3 py-2 rounded-lg font-medium transition shadow-lg text-white flex items-center space-x-2 text-sm"
             title="Generar reporte semanal con IA"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -339,7 +338,7 @@ export default function Dashboard() {
           </button>
           <button
             onClick={handleLogout}
-            className="bg-slate-600 hover:bg-slate-500 px-3 py-2 rounded-md font-medium transition flex items-center space-x-2 text-sm"
+            className="bg-emerald-800 hover:bg-emerald-700 px-3 py-2 rounded-md font-medium transition flex items-center space-x-2 text-sm"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -558,18 +557,18 @@ export default function Dashboard() {
               <div className="flex space-x-2 mb-3">
                 <button
                   onClick={() => setStatsPeriod("week")}
-                  className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-colors ${statsPeriod === "week"
-                      ? "bg-[#2284AB] text-white"
-                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                  className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-all ${statsPeriod === "week"
+                    ? "nature-gradient text-white shadow-md"
+                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
                     }`}
                 >
                   Última Semana
                 </button>
                 <button
                   onClick={() => setStatsPeriod("month")}
-                  className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-colors ${statsPeriod === "month"
-                      ? "bg-[#2284AB] text-white"
-                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                  className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-all ${statsPeriod === "month"
+                    ? "nature-gradient text-white shadow-md"
+                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
                     }`}
                 >
                   Último Mes
@@ -748,31 +747,36 @@ export default function Dashboard() {
                   <div className="bg-white rounded-xl shadow-md p-6">
                     <h2 className="text-xl font-bold mb-4 text-gray-800">Macronutrientes - Semana</h2>
                     <ResponsiveContainer width="100%" height={250}>
-                      <PieChart>
-                        <Pie
-                          data={[
-                            { name: "Proteínas", value: weeklyStats.totals.total_protein, color: "#EF4444" },
-                            { name: "Carbohidratos", value: weeklyStats.totals.total_carbs, color: "#F59E0B" },
-                            { name: "Grasas", value: weeklyStats.totals.total_fats, color: "#10B981" },
-                          ]}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          label={({ name, percent }: { name: string; percent: number }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                          outerRadius={80}
-                          fill="#8884d8"
+                      <RadialBarChart
+                        cx="50%"
+                        cy="50%"
+                        innerRadius="10%"
+                        outerRadius="80%"
+                        barSize={10}
+                        data={[
+                          { name: "Proteínas", value: weeklyStats.totals.total_protein, fill: "#EF4444" },
+                          { name: "Carbohidratos", value: weeklyStats.totals.total_carbs, fill: "#F59E0B" },
+                          { name: "Grasas", value: weeklyStats.totals.total_fats, fill: "#10B981" },
+                        ]}
+                      >
+                        <RadialBar
+                          label={{ position: 'insideStart', fill: '#fff' }}
+                          background
                           dataKey="value"
-                        >
-                          {[
-                            { name: "Proteínas", value: weeklyStats.totals.total_protein, color: "#EF4444" },
-                            { name: "Carbohidratos", value: weeklyStats.totals.total_carbs, color: "#F59E0B" },
-                            { name: "Grasas", value: weeklyStats.totals.total_fats, color: "#10B981" },
-                          ].map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
+                        />
+                        <Legend
+                          iconSize={10}
+                          layout="vertical"
+                          verticalAlign="middle"
+                          wrapperStyle={{
+                            top: '50%',
+                            right: 0,
+                            transform: 'translate(0, -50%)',
+                            lineHeight: '24px',
+                          }}
+                        />
                         <Tooltip formatter={(value: number) => `${value}g`} />
-                      </PieChart>
+                      </RadialBarChart>
                     </ResponsiveContainer>
                     <div className="mt-4 grid grid-cols-3 gap-3">
                       <div className="text-center">
@@ -798,31 +802,36 @@ export default function Dashboard() {
                   <div className="bg-white rounded-xl shadow-md p-6">
                     <h2 className="text-xl font-bold mb-4 text-gray-800">Macronutrientes - Mes</h2>
                     <ResponsiveContainer width="100%" height={250}>
-                      <PieChart>
-                        <Pie
-                          data={[
-                            { name: "Proteínas", value: monthlyStats.summary.total_protein, color: "#EF4444" },
-                            { name: "Carbohidratos", value: monthlyStats.summary.total_carbs, color: "#F59E0B" },
-                            { name: "Grasas", value: monthlyStats.summary.total_fats, color: "#10B981" },
-                          ]}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          label={({ name, percent }: { name: string; percent: number }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                          outerRadius={80}
-                          fill="#8884d8"
+                      <RadialBarChart
+                        cx="50%"
+                        cy="50%"
+                        innerRadius="10%"
+                        outerRadius="80%"
+                        barSize={10}
+                        data={[
+                          { name: "Proteínas", value: monthlyStats.summary.total_protein, fill: "#EF4444" },
+                          { name: "Carbohidratos", value: monthlyStats.summary.total_carbs, fill: "#F59E0B" },
+                          { name: "Grasas", value: monthlyStats.summary.total_fats, fill: "#10B981" },
+                        ]}
+                      >
+                        <RadialBar
+                          label={{ position: 'insideStart', fill: '#fff' }}
+                          background
                           dataKey="value"
-                        >
-                          {[
-                            { name: "Proteínas", value: monthlyStats.summary.total_protein, color: "#EF4444" },
-                            { name: "Carbohidratos", value: monthlyStats.summary.total_carbs, color: "#F59E0B" },
-                            { name: "Grasas", value: monthlyStats.summary.total_fats, color: "#10B981" },
-                          ].map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
+                        />
+                        <Legend
+                          iconSize={10}
+                          layout="vertical"
+                          verticalAlign="middle"
+                          wrapperStyle={{
+                            top: '50%',
+                            right: 0,
+                            transform: 'translate(0, -50%)',
+                            lineHeight: '24px',
+                          }}
+                        />
                         <Tooltip formatter={(value: number) => `${value}g`} />
-                      </PieChart>
+                      </RadialBarChart>
                     </ResponsiveContainer>
                     <div className="mt-4 grid grid-cols-3 gap-3">
                       <div className="text-center">
@@ -928,7 +937,7 @@ export default function Dashboard() {
                 <button
                   onClick={() => setShowCamera(true)}
                   disabled={uploadingImage}
-                  className="w-full bg-blue-600 text-white py-3 rounded-md font-medium hover:bg-blue-700 transition flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                  className="w-full nature-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -941,8 +950,8 @@ export default function Dashboard() {
 
                 {/* Botón Galería */}
                 <label className={`w-full bg-indigo-600 text-white py-3 rounded-md font-medium flex items-center justify-center space-x-2 transition shadow-sm ${uploadingImage
-                    ? 'opacity-50 cursor-not-allowed'
-                    : 'cursor-pointer hover:bg-indigo-700'
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'cursor-pointer hover:bg-indigo-700'
                   }`}>
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -1057,7 +1066,7 @@ export default function Dashboard() {
             onClick={() => setActiveNav("foto")}
             className="flex flex-col items-center justify-center -mt-6"
           >
-            <div className="bg-slate-700 rounded-full p-3 shadow-md border-4 border-white">
+            <div className="nature-gradient rounded-full p-4 shadow-lg border-4 border-white">
               <svg
                 className="w-7 h-7 text-white"
                 fill="none"

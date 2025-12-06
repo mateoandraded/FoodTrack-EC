@@ -151,19 +151,19 @@ const History = () => {
       {/* History List */}
       <div className="space-y-3">
         {filteredHistory.map((item) => (
-          <div 
-            key={item.id} 
+          <div
+            key={item.id}
             onClick={() => setSelectedDish(item)}
             className="bg-white rounded-lg shadow-sm p-3 flex items-center gap-3 hover:shadow-md transition-all cursor-pointer border border-transparent hover:border-blue-200 hover:bg-blue-50"
           >
             <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
-              <img 
-                src={item.image} 
-                alt={item.name} 
+              <img
+                src={item.image}
+                alt={item.name}
                 className="w-full h-full object-cover"
               />
             </div>
-            
+
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <h3 className="font-semibold text-gray-800 truncate">{item.name}</h3>
@@ -171,13 +171,13 @@ const History = () => {
                   {item.confidence}%
                 </span>
               </div>
-              
+
               <div className="flex items-center gap-3 text-xs text-gray-600 mb-1">
                 <span>🔥 {item.calories} kcal</span>
                 <span>📅 {item.time}</span>
               </div>
             </div>
-            
+
             <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
           </div>
         ))}
