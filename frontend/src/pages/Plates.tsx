@@ -96,18 +96,7 @@ const Plates = () => {
       </div>
 
       <div className="mb-2 md:mb-4">
-        <h2 className="text-xl md:text-2xl font-bold text-gray-800">Platos Recomendados</h2>
-        <p className="text-xs md:text-sm text-gray-600">
-          {loadingRecommendations ? 'Generando recomendaciones con IA...' : 'Personalizados para ti'}
-        </p>
-      </div>
-
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-4 text-white">
-        <div className="flex items-center gap-2 mb-2">
-          <Sparkles size={20} />
-          <h3 className="font-bold">Recomendaciones Inteligentes</h3>
-        </div>
-        <p className="text-sm">Estos platos son seleccionados específicamente para tus necesidades nutricionales</p>
+        <p className="text-sm font-medium">"Acorde a tus metas, te sugerimos estos 6 platos que encajan perfectamente en tu dieta hoy."</p>
       </div>
 
       <div className="relative">

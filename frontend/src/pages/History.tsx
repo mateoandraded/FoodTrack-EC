@@ -3,10 +3,31 @@ import { Search, ChevronRight } from 'lucide-react';
 import DishDetailModal from '../components/DishDetailModal';
 import { meals } from '../services/api';
 
+interface HistoryItem {
+  id: number;
+  name: string;
+  description: string;
+  confidence: number;
+  calories: number;
+  time: string;
+  date: Date;
+  image: string;
+  nutrition: {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber: number;
+  };
+  ingredients: any[];
+  servingSize: string;
+  meal_type: string;
+}
+
 const History = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDish, setSelectedDish] = useState<any>(null);
-  const [historyItems, setHistoryItems] = useState<any[]>([]);
+  const [selectedDish, setSelectedDish] = useState<HistoryItem | null>(null);
+  const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -107,100 +128,73 @@ const History = () => {
     );
   }
 
+  // Agrupar por fecha
+  const groupedHistory = filteredHistory.reduce((groups: Record<string, HistoryItem[]>, item: HistoryItem) => {
+    const dateStr = item.date.toISOString().split('T')[0];
+    if (!groups[dateStr]) {
+      groups[dateStr] = [];
+    }
+    groups[dateStr].push(item);
+    return groups;
+  }, {});
+
   return (
-    <div className="p-4 space-y-4 pb-20">
-      {/* Total Summary Card - Moved to Top */}
-      {filteredHistory.length > 0 && (
-        <div className="bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-200 rounded-lg p-4 space-y-3">
-          <div className="flex justify-between items-start">
-            <div>
-              <h3 className="text-blue-900 font-bold text-sm">Total Registrado</h3>
-              <p className="text-xs text-blue-700 mt-1">
-                {totalPlates} {totalPlates === 1 ? 'plato analizado' : 'platos analizados'}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-2xl font-bold text-blue-900">{totalCalories}</p>
-              <p className="text-xs text-blue-700">kcal totales</p>
-            </div>
-          </div>
-          <div className="pt-2 border-t border-blue-200">
-            <p className="text-xs text-blue-700">Confianza promedio: <span className="font-bold">{avgConfidence}%</span></p>
-          </div>
+    <div className="p-4 space-y-6 pb-20">
+      <div className="flex flex-col space-y-4">
+        <h2 className="text-2xl font-bold text-gray-800">Historial</h2>
+        <div className="relative">
+          <input
+            type="text"
+            placeholder="Buscar comidas..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-3 rounded-xl border-none ring-1 ring-gray-200 focus:ring-2 focus:ring-emerald-500 bg-white shadow-sm transition-all"
+          />
+          <Search className="w-5 h-5 text-gray-400 absolute left-3 top-3.5" />
         </div>
-      )}
-
-      {/* Section Title */}
-      <div className="mb-2">
-        <h2 className="text-xl md:text-2xl font-bold text-gray-800">Historial de Análisis</h2>
-        <p className="text-xs md:text-sm text-gray-600">Tus platos registrados ordenados por fecha</p>
       </div>
 
-      {/* Search Bar */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" size={20} />
-        <input
-          type="text"
-          placeholder="Buscar plato..."
-          className="w-full pl-10 pr-4 py-2 md:py-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {Object.entries(groupedHistory).map(([dateStr, items]: [string, any]) => {
+          const date = new Date(dateStr);
+          const localDate = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 
-      {/* History List */}
-      <div className="space-y-3">
-        {filteredHistory.map((item) => (
-          <div
-            key={item.id}
-            onClick={() => setSelectedDish(item)}
-            className="bg-white rounded-lg shadow-sm p-3 flex items-center gap-3 hover:shadow-md transition-all cursor-pointer border border-transparent hover:border-blue-200 hover:bg-blue-50"
-          >
-            <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
-              <img
-                src={item.image}
-                alt={item.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
+          const dayName = localDate.toLocaleDateString('es-ES', { weekday: 'long' });
+          const formattedDate = localDate.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <h3 className="font-semibold text-gray-800 truncate">{item.name}</h3>
-                <span className={`text-xs font-semibold px-2 py-1 rounded-full flex-shrink-0 ${getConfidenceBadgeColor(item.confidence)}`}>
-                  {item.confidence}%
-                </span>
+          const dayCalories = items.reduce((sum: number, i: any) => sum + i.calories, 0);
+
+          return (
+            <div
+              key={dateStr}
+              onClick={() => {
+                alert(`Mostrando ${items.length} comidas del ${formattedDate}`);
+              }}
+              className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-2xl shadow-md p-4 aspect-square flex flex-col justify-between cursor-pointer hover:shadow-lg transition-all transform hover:-translate-y-1 text-white relative overflow-hidden"
+            >
+              <div className="relative z-10">
+                <p className="text-2xl font-bold font-sans capitalize">{dayName}</p>
+                <p className="text-sm font-medium opacity-90 mt-1">{formattedDate}</p>
               </div>
 
-              <div className="flex items-center gap-3 text-xs text-gray-600 mb-1">
-                <span>🔥 {item.calories} kcal</span>
-                <span>📅 {item.time}</span>
+              <div className="relative z-10">
+                <p className="text-xs font-medium bg-white/20 backdrop-blur-sm px-2 py-1 rounded inline-block">
+                  {items.length} Comidas
+                </p>
+                <p className="text-lg font-bold mt-1">{Math.round(dayCalories)} <span className="text-xs font-normal">kcal</span></p>
               </div>
-            </div>
 
-            <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
-          </div>
-        ))}
+              <div className="absolute -bottom-6 -right-6 w-24 h-24 bg-white opacity-20 rounded-full blur-xl"></div>
+            </div>
+          );
+        })}
       </div>
 
-      {filteredHistory.length === 0 && historyItems.length === 0 && (
-        <div className="bg-white rounded-lg shadow-sm p-8 text-center">
-          <svg className="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <p className="text-gray-500 mb-2">No hay comidas registradas aún</p>
-          <p className="text-sm text-gray-400">Comienza a registrar tus comidas para ver tu historial</p>
+      {filteredHistory.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-gray-500">No se encontraron comidas.</p>
         </div>
       )}
-
-      {filteredHistory.length === 0 && historyItems.length > 0 && (
-        <div className="bg-white rounded-lg shadow-sm p-8 text-center">
-          <p className="text-gray-500">No hay platos que coincidan con tu búsqueda</p>
-        </div>
-      )}
-
-      {/* Modal de Detalles del Plato */}
-      {selectedDish && <DishDetailModal dish={selectedDish} onClose={() => setSelectedDish(null)} />}
     </div>
   );
 };

@@ -8,6 +8,12 @@ export interface User {
     height: number | null;
     age: number | null;
     city: string;
+    gender: string | null;
+    goal_type: string | null;
+    target_calories: number;
+    target_protein: number;
+    target_carbs: number;
+    target_fats: number;
     created_at: string;
     updated_at: string;
 }

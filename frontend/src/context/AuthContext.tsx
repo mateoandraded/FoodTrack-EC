@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, type ReactNode} from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { auth } from '../services/api.ts';
 import type { User } from '../services/index.ts';
 
@@ -18,10 +18,16 @@ interface RegisterData {
     password2: string;
     first_name?: string;
     last_name?: string;
-    weight?: number;
-    height?: number;
-    age?: number;
+    weight?: string; // string input from form
+    height?: string;
+    age?: string;
     city?: string;
+    gender?: string;
+    goal_type?: string;
+    target_calories?: string;
+    target_protein?: string;
+    target_carbs?: string;
+    target_fats?: string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);

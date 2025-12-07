@@ -7,10 +7,9 @@ import CameraCapture from "../components/CameraCapture";
 import History from "./History";
 import Plates from "./Plates";
 import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
+  AreaChart,
+  Area,
+
   RadialBarChart,
   RadialBar,
   Legend,
@@ -37,7 +36,7 @@ export default function Dashboard() {
   const [monthlyStats, setMonthlyStats] = useState<MonthlyStats | null>(null);
   const [nutritionSummary, setNutritionSummary] = useState<NutritionSummary | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
-  const [statsPeriod, setStatsPeriod] = useState<"week" | "month">("week");
+  const [statsPeriod, setStatsPeriod] = useState<"day" | "week" | "month">("day");
   const [usingMockData, setUsingMockData] = useState(false);
 
   // Estados para contenido dinámico con GPT
@@ -48,11 +47,12 @@ export default function Dashboard() {
   const [weeklyReport, setWeeklyReport] = useState<any>(null);
   const [loadingReport, setLoadingReport] = useState(false);
 
+  // Metas dinámicas del usuario (o defaults si no existen)
   const dailyGoals = {
-    calories: 2000,
-    protein: 150,
-    carbs: 250,
-    fats: 65,
+    calories: user?.target_calories || 2000,
+    protein: user?.target_protein || 150,
+    carbs: user?.target_carbs || 250,
+    fats: user?.target_fats || 65,
   };
 
   useEffect(() => {
@@ -327,6 +327,13 @@ export default function Dashboard() {
         </div>
         <div className="flex items-center space-x-2">
           <button
+            onClick={() => alert("Función de editar metas próximamente")}
+            className="bg-emerald-800 hover:bg-emerald-700 px-3 py-2 rounded-md font-medium transition text-white text-sm"
+            title="Editar metas"
+          >
+            Metas
+          </button>
+          <button
             onClick={generateWeeklyReport}
             className="nature-gradient hover:opacity-90 px-3 py-2 rounded-lg font-medium transition shadow-lg text-white flex items-center space-x-2 text-sm"
             title="Generar reporte semanal con IA"
@@ -365,6 +372,7 @@ export default function Dashboard() {
                   <p className="text-xs text-gray-500">Progreso nutricional</p>
                 </div>
               </div>
+
               <div className="space-y-4">
                 {/* Calorías */}
                 <div className="bg-amber-50 rounded-lg p-4 border border-amber-200">
@@ -374,7 +382,7 @@ export default function Dashboard() {
                       <span className="font-medium text-gray-700">Calorías</span>
                     </div>
                     <span className="text-sm font-semibold text-amber-700">
-                      {todayStats?.total_calories || 0} / {dailyGoals.calories} kcal
+                      {Math.round(todayStats?.total_calories || 0)} / {dailyGoals.calories} kcal
                     </span>
                   </div>
                   <div className="w-full bg-amber-100 rounded-full h-2.5">
@@ -390,75 +398,87 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Proteínas */}
-                <div className="bg-red-50 rounded-lg p-4 border border-red-200">
-                  <div className="flex justify-between mb-2">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-xl">💪</span>
-                      <span className="font-medium text-gray-700">Proteínas</span>
+                {/* Gráfico Radial de Macros */}
+                <div className="h-64 relative flex items-center justify-center">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RadialBarChart
+                      cx="50%"
+                      cy="50%"
+                      innerRadius="30%"
+                      outerRadius="100%"
+                      barSize={10}
+                      data={[
+                        {
+                          name: "Grasas",
+                          value: Math.min(todayStats?.total_fats || 0, dailyGoals.fats),
+                          fullValue: todayStats?.total_fats || 0,
+                          max: dailyGoals.fats,
+                          fill: "#10B981"
+                        },
+                        {
+                          name: "Proteínas",
+                          value: Math.min(todayStats?.total_protein || 0, dailyGoals.protein),
+                          fullValue: todayStats?.total_protein || 0,
+                          max: dailyGoals.protein,
+                          fill: "#EF4444"
+                        },
+                        {
+                          name: "Carbohidratos",
+                          value: Math.min(todayStats?.total_carbs || 0, dailyGoals.carbs),
+                          fullValue: todayStats?.total_carbs || 0,
+                          max: dailyGoals.carbs,
+                          fill: "#F59E0B"
+                        },
+                      ]}
+                    >
+                      <RadialBar
+                        background
+                        cornerRadius={10}
+                        dataKey="value"
+                      />
+                      <Legend
+                        iconSize={10}
+                        layout="vertical"
+                        verticalAlign="middle"
+                        wrapperStyle={{
+                          top: '50%',
+                          right: 0,
+                          transform: 'translate(0, -50%)',
+                          lineHeight: '24px',
+                        }}
+                      />
+                      <Tooltip
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        formatter={(value: number, name: string, props: any) => [
+                          `${props.payload.fullValue} / ${props.payload.max}g`,
+                          name
+                        ]}
+                        contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                      />
+                    </RadialBarChart>
+                  </ResponsiveContainer>
+
+                  {/* Centro del gráfico (Calorías) */}
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none pr-24">
+                    <div className="text-center">
+                      <p className="text-3xl font-bold text-gray-800">{Math.round((todayStats?.total_calories || 0) / dailyGoals.calories * 100)}%</p>
                     </div>
-                    <span className="text-sm font-semibold text-red-700">
-                      {todayStats?.total_protein || 0} / {dailyGoals.protein} g
-                    </span>
-                  </div>
-                  <div className="w-full bg-red-100 rounded-full h-2.5">
-                    <div
-                      className="bg-red-600 h-2.5 rounded-full transition-all duration-300"
-                      style={{
-                        width: `${calculatePercentage(
-                          todayStats?.total_protein || 0,
-                          dailyGoals.protein
-                        )}%`,
-                      }}
-                    ></div>
                   </div>
                 </div>
 
-                {/* Carbohidratos */}
-                <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
-                  <div className="flex justify-between mb-2">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-xl">🍞</span>
-                      <span className="font-medium text-gray-700">Carbohidratos</span>
-                    </div>
-                    <span className="text-sm font-semibold text-yellow-700">
-                      {todayStats?.total_carbs || 0} / {dailyGoals.carbs} g
-                    </span>
+                {/* Leyenda Detallada */}
+                <div className="grid grid-cols-3 gap-2 mt-2">
+                  <div className="bg-red-50 p-2 rounded-lg text-center border border-red-100">
+                    <p className="text-xs text-red-600 font-semibold">Proteínas</p>
+                    <p className="text-sm font-bold text-gray-800">{todayStats?.total_protein || 0} / {dailyGoals.protein}g</p>
                   </div>
-                  <div className="w-full bg-yellow-100 rounded-full h-2.5">
-                    <div
-                      className="bg-yellow-600 h-2.5 rounded-full transition-all duration-300"
-                      style={{
-                        width: `${calculatePercentage(
-                          todayStats?.total_carbs || 0,
-                          dailyGoals.carbs
-                        )}%`,
-                      }}
-                    ></div>
+                  <div className="bg-yellow-50 p-2 rounded-lg text-center border border-yellow-100">
+                    <p className="text-xs text-yellow-600 font-semibold">Carbs</p>
+                    <p className="text-sm font-bold text-gray-800">{todayStats?.total_carbs || 0} / {dailyGoals.carbs}g</p>
                   </div>
-                </div>
-
-                {/* Grasas */}
-                <div className="bg-green-50 rounded-lg p-4 border border-green-200">
-                  <div className="flex justify-between mb-2">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-xl">🥑</span>
-                      <span className="font-medium text-gray-700">Grasas</span>
-                    </div>
-                    <span className="text-sm font-semibold text-green-700">
-                      {todayStats?.total_fats || 0} / {dailyGoals.fats} g
-                    </span>
-                  </div>
-                  <div className="w-full bg-green-100 rounded-full h-2.5">
-                    <div
-                      className="bg-green-600 h-2.5 rounded-full transition-all duration-300"
-                      style={{
-                        width: `${calculatePercentage(
-                          todayStats?.total_fats || 0,
-                          dailyGoals.fats
-                        )}%`,
-                      }}
-                    ></div>
+                  <div className="bg-green-50 p-2 rounded-lg text-center border border-green-100">
+                    <p className="text-xs text-green-600 font-semibold">Grasas</p>
+                    <p className="text-sm font-bold text-gray-800">{todayStats?.total_fats || 0} / {dailyGoals.fats}g</p>
                   </div>
                 </div>
               </div>
@@ -553,25 +573,34 @@ export default function Dashboard() {
         {activeNav === "estadisticas" && (
           <div className="p-4 space-y-4">
             {/* Toggle de Período */}
-            <div className="bg-white rounded-xl shadow-md p-4">
-              <div className="flex space-x-2 mb-3">
+            <div className="bg-white rounded-xl shadow-md p-2">
+              <div className="flex space-x-2">
+                <button
+                  onClick={() => setStatsPeriod("day")}
+                  className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-all ${statsPeriod === "day"
+                    ? "nature-gradient text-white shadow-md"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    }`}
+                >
+                  Hoy
+                </button>
                 <button
                   onClick={() => setStatsPeriod("week")}
                   className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-all ${statsPeriod === "week"
                     ? "nature-gradient text-white shadow-md"
-                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                     }`}
                 >
-                  Última Semana
+                  Semana
                 </button>
                 <button
                   onClick={() => setStatsPeriod("month")}
                   className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-all ${statsPeriod === "month"
                     ? "nature-gradient text-white shadow-md"
-                    : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                     }`}
                 >
-                  Último Mes
+                  Mes
                 </button>
               </div>
 
@@ -625,287 +654,139 @@ export default function Dashboard() {
                 {/* Aviso de datos de ejemplo */}
                 {usingMockData && (
                   <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 flex items-start space-x-3">
-                    <svg className="w-5 h-5 text-purple-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                    <span className="text-purple-600 mt-0.5">ℹ️</span>
                     <div>
                       <p className="text-sm font-semibold text-purple-800">Visualizando Datos de Ejemplo</p>
                       <p className="text-xs text-purple-700 mt-1">
-                        Estos son datos de muestra. Registra tus comidas para ver tus estadísticas reales.
+                        Registra tus comidas para ver tus estadísticas reales.
                       </p>
                     </div>
                   </div>
                 )}
 
-                {/* Resumen General */}
-                {nutritionSummary && (
-                  <div className="bg-white rounded-xl shadow-md p-6">
-                    <h2 className="text-xl font-bold mb-4 text-gray-800">Resumen General</h2>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="bg-blue-50 rounded-lg p-4">
-                        <p className="text-sm text-gray-600">Total Comidas</p>
-                        <p className="text-2xl font-bold text-[#2284AB]">{nutritionSummary.total.meals_recorded}</p>
-                      </div>
-                      <div className="bg-green-50 rounded-lg p-4">
-                        <p className="text-sm text-gray-600">Días Rastreados</p>
-                        <p className="text-2xl font-bold text-green-600">{nutritionSummary.total.days_tracked}</p>
-                      </div>
-                      <div className="bg-orange-50 rounded-lg p-4">
-                        <p className="text-sm text-gray-600">Calorías Hoy</p>
-                        <p className="text-2xl font-bold text-orange-600">{nutritionSummary.today.calories}</p>
-                      </div>
-                      <div className="bg-purple-50 rounded-lg p-4">
-                        <p className="text-sm text-gray-600">Promedio Semanal</p>
-                        <p className="text-2xl font-bold text-purple-600">
-                          {Math.round(nutritionSummary.week.avg_daily_calories)}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Gráfico de Calorías por Día */}
-                {statsPeriod === "week" && weeklyStats && (
-                  <div className="bg-white rounded-xl shadow-md p-6">
-                    <h2 className="text-xl font-bold mb-4 text-gray-800">Calorías - Última Semana</h2>
-                    <ResponsiveContainer width="100%" height={250}>
-                      <LineChart data={weeklyStats.daily_stats}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis
-                          dataKey="date"
-                          tickFormatter={(date: Date) => {
-                            const d = new Date(date);
-                            return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-                          }}
-                        />
-                        <YAxis />
-                        <Tooltip
-                          formatter={(value: number) => [`${value} kcal`, "Calorías"] as [string, string]}
-                          labelFormatter={(value: string | number | Date) => {
-                            const d = value instanceof Date ? value : new Date(value);
-                            return d.toLocaleDateString('es-ES', {
-                              weekday: 'long',
-                              day: 'numeric',
-                              month: 'long',
-                            });
-                          }}
-                        />
-                        <Legend />
-                        <Line
-                          type="monotone"
-                          dataKey="total_calories"
-                          stroke="#2284AB"
-                          strokeWidth={2}
-                          name="Calorías"
-                          dot={{ fill: '#2284AB', r: 4 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                    <div className="mt-4 pt-4 border-t border-gray-200">
-                      <p className="text-sm text-gray-600">
-                        Promedio: <span className="font-bold text-[#2284AB]">{Math.round(weeklyStats.averages.avg_calories)} kcal/día</span>
+                {/* Key Metrics Widgets - Yellow-Green Gradient */}
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Total Calories Widget */}
+                  <div className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-xl shadow-lg p-5 text-white flex flex-col justify-between h-32 relative overflow-hidden">
+                    <div className="relative z-10">
+                      <p className="font-medium opacity-90 text-sm">Calorías Totales</p>
+                      <p className="text-3xl font-bold mt-1 font-sans">
+                        {statsPeriod === 'day' ? todayStats?.total_calories || 0 :
+                          statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_calories || 0) :
+                            Math.round(monthlyStats?.summary.total_calories || 0)}
                       </p>
                     </div>
-                  </div>
-                )}
-
-                {statsPeriod === "month" && monthlyStats && (
-                  <div className="bg-white rounded-xl shadow-md p-6">
-                    <h2 className="text-xl font-bold mb-4 text-gray-800">Calorías - Último Mes</h2>
-                    <ResponsiveContainer width="100%" height={250}>
-                      <BarChart data={monthlyStats.daily_stats}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis
-                          dataKey="date"
-                          tickFormatter={(date: Date) => {
-                            const d = new Date(date);
-                            return d.getDate().toString();
-                          }}
-                        />
-                        <YAxis />
-                        <Tooltip
-                          formatter={(value: number) => [`${value} kcal`, "Calorías"]}
-                          labelFormatter={(date) => {
-                            const d = new Date(date as string);
-                            return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
-                          }}
-                        />
-                        <Legend />
-                        <Bar dataKey="total_calories" fill="#2284AB" name="Calorías" />
-                      </BarChart>
-                    </ResponsiveContainer>
-                    <div className="mt-4 pt-4 border-t border-gray-200">
-                      <p className="text-sm text-gray-600">
-                        Promedio: <span className="font-bold text-[#2284AB]">{Math.round(monthlyStats.summary.avg_calories)} kcal/día</span>
+                    <div className="relative z-10">
+                      <p className="text-xs opacity-80">
+                        {statsPeriod === 'day' ? 'Hoy' : statsPeriod === 'week' ? 'Esta Semana' : 'Este Mes'}
                       </p>
                     </div>
+                    {/* Decorative Circle */}
+                    <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-white opacity-20 rounded-full blur-xl"></div>
                   </div>
-                )}
 
-                {/* Distribución de Macronutrientes */}
-                {statsPeriod === "week" && weeklyStats && (
-                  <div className="bg-white rounded-xl shadow-md p-6">
-                    <h2 className="text-xl font-bold mb-4 text-gray-800">Macronutrientes - Semana</h2>
-                    <ResponsiveContainer width="100%" height={250}>
-                      <RadialBarChart
-                        cx="50%"
-                        cy="50%"
-                        innerRadius="10%"
-                        outerRadius="80%"
-                        barSize={10}
-                        data={[
-                          { name: "Proteínas", value: weeklyStats.totals.total_protein, fill: "#EF4444" },
-                          { name: "Carbohidratos", value: weeklyStats.totals.total_carbs, fill: "#F59E0B" },
-                          { name: "Grasas", value: weeklyStats.totals.total_fats, fill: "#10B981" },
-                        ]}
-                      >
-                        <RadialBar
-                          label={{ position: 'insideStart', fill: '#fff' }}
-                          background
-                          dataKey="value"
-                        />
-                        <Legend
-                          iconSize={10}
-                          layout="vertical"
-                          verticalAlign="middle"
-                          wrapperStyle={{
-                            top: '50%',
-                            right: 0,
-                            transform: 'translate(0, -50%)',
-                            lineHeight: '24px',
-                          }}
-                        />
-                        <Tooltip formatter={(value: number) => `${value}g`} />
-                      </RadialBarChart>
-                    </ResponsiveContainer>
-                    <div className="mt-4 grid grid-cols-3 gap-3">
-                      <div className="text-center">
-                        <div className="w-4 h-4 bg-red-500 rounded-full mx-auto mb-1"></div>
-                        <p className="text-xs text-gray-600">Proteínas</p>
-                        <p className="text-sm font-bold">{weeklyStats.totals.total_protein}g</p>
-                      </div>
-                      <div className="text-center">
-                        <div className="w-4 h-4 bg-yellow-500 rounded-full mx-auto mb-1"></div>
-                        <p className="text-xs text-gray-600">Carbohidratos</p>
-                        <p className="text-sm font-bold">{weeklyStats.totals.total_carbs}g</p>
-                      </div>
-                      <div className="text-center">
-                        <div className="w-4 h-4 bg-green-500 rounded-full mx-auto mb-1"></div>
-                        <p className="text-xs text-gray-600">Grasas</p>
-                        <p className="text-sm font-bold">{weeklyStats.totals.total_fats}g</p>
-                      </div>
+                  {/* Avg/Goal Widget */}
+                  <div className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-xl shadow-lg p-5 text-white flex flex-col justify-between h-32 relative overflow-hidden">
+                    <div className="relative z-10">
+                      <p className="font-medium opacity-90 text-sm">
+                        {statsPeriod === 'day' ? 'Meta Diaria' : 'Promedio Diario'}
+                      </p>
+                      <p className="text-3xl font-bold mt-1 font-sans">
+                        {statsPeriod === 'day'
+                          ? dailyGoals.calories
+                          : statsPeriod === 'week'
+                            ? Math.round(weeklyStats?.averages.avg_calories || 0)
+                            : Math.round(monthlyStats?.summary.avg_calories || 0)
+                        }
+                      </p>
                     </div>
-                  </div>
-                )}
-
-                {statsPeriod === "month" && monthlyStats && (
-                  <div className="bg-white rounded-xl shadow-md p-6">
-                    <h2 className="text-xl font-bold mb-4 text-gray-800">Macronutrientes - Mes</h2>
-                    <ResponsiveContainer width="100%" height={250}>
-                      <RadialBarChart
-                        cx="50%"
-                        cy="50%"
-                        innerRadius="10%"
-                        outerRadius="80%"
-                        barSize={10}
-                        data={[
-                          { name: "Proteínas", value: monthlyStats.summary.total_protein, fill: "#EF4444" },
-                          { name: "Carbohidratos", value: monthlyStats.summary.total_carbs, fill: "#F59E0B" },
-                          { name: "Grasas", value: monthlyStats.summary.total_fats, fill: "#10B981" },
-                        ]}
-                      >
-                        <RadialBar
-                          label={{ position: 'insideStart', fill: '#fff' }}
-                          background
-                          dataKey="value"
-                        />
-                        <Legend
-                          iconSize={10}
-                          layout="vertical"
-                          verticalAlign="middle"
-                          wrapperStyle={{
-                            top: '50%',
-                            right: 0,
-                            transform: 'translate(0, -50%)',
-                            lineHeight: '24px',
-                          }}
-                        />
-                        <Tooltip formatter={(value: number) => `${value}g`} />
-                      </RadialBarChart>
-                    </ResponsiveContainer>
-                    <div className="mt-4 grid grid-cols-3 gap-3">
-                      <div className="text-center">
-                        <div className="w-4 h-4 bg-red-500 rounded-full mx-auto mb-1"></div>
-                        <p className="text-xs text-gray-600">Proteínas</p>
-                        <p className="text-sm font-bold">{monthlyStats.summary.total_protein}g</p>
-                      </div>
-                      <div className="text-center">
-                        <div className="w-4 h-4 bg-yellow-500 rounded-full mx-auto mb-1"></div>
-                        <p className="text-xs text-gray-600">Carbohidratos</p>
-                        <p className="text-sm font-bold">{monthlyStats.summary.total_carbs}g</p>
-                      </div>
-                      <div className="text-center">
-                        <div className="w-4 h-4 bg-green-500 rounded-full mx-auto mb-1"></div>
-                        <p className="text-xs text-gray-600">Grasas</p>
-                        <p className="text-sm font-bold">{monthlyStats.summary.total_fats}g</p>
-                      </div>
+                    <div className="relative z-10">
+                      <p className="text-xs opacity-80">kcal</p>
                     </div>
+                    <div className="absolute -top-4 -right-4 w-20 h-20 bg-white opacity-10 rounded-full blur-lg"></div>
                   </div>
-                )}
 
-                {/* Promedios y Totales */}
-                {statsPeriod === "week" && weeklyStats && (
-                  <div className="bg-white rounded-xl shadow-md p-6">
-                    <h2 className="text-xl font-bold mb-4 text-gray-800">Promedios Semanales</h2>
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Calorías</span>
-                        <span className="font-bold text-[#2284AB]">{Math.round(weeklyStats.averages.avg_calories)} kcal/día</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Proteínas</span>
-                        <span className="font-bold text-red-600">{Math.round(weeklyStats.averages.avg_protein)} g/día</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Carbohidratos</span>
-                        <span className="font-bold text-yellow-600">{Math.round(weeklyStats.averages.avg_carbs)} g/día</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Grasas</span>
-                        <span className="font-bold text-green-600">{Math.round(weeklyStats.averages.avg_fats)} g/día</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Comidas</span>
-                        <span className="font-bold text-purple-600">{weeklyStats.averages.avg_meals.toFixed(1)} comidas/día</span>
-                      </div>
+                  {/* Protein Widget */}
+                  <div className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-xl shadow-lg p-5 text-white flex flex-col justify-between h-32 relative overflow-hidden">
+                    <div className="relative z-10">
+                      <p className="font-medium opacity-90 text-sm">Proteínas</p>
+                      <p className="text-3xl font-bold mt-1 font-sans">
+                        {statsPeriod === 'day' ? todayStats?.total_protein || 0 :
+                          statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_protein || 0) :
+                            Math.round(monthlyStats?.summary.total_protein || 0)}
+                        <span className="text-lg font-normal ml-1">g</span>
+                      </p>
                     </div>
+                    <div className="absolute -bottom-2 -left-2 w-16 h-16 bg-white opacity-10 rounded-full blur-lg"></div>
                   </div>
-                )}
 
-                {statsPeriod === "month" && monthlyStats && (
-                  <div className="bg-white rounded-xl shadow-md p-6">
-                    <h2 className="text-xl font-bold mb-4 text-gray-800">Promedios Mensuales</h2>
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Calorías</span>
-                        <span className="font-bold text-[#2284AB]">{Math.round(monthlyStats.summary.avg_calories)} kcal/día</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Proteínas</span>
-                        <span className="font-bold text-red-600">{Math.round(monthlyStats.summary.avg_protein)} g/día</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Carbohidratos</span>
-                        <span className="font-bold text-yellow-600">{Math.round(monthlyStats.summary.avg_carbs)} g/día</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Grasas</span>
-                        <span className="font-bold text-green-600">{Math.round(monthlyStats.summary.avg_fats)} g/día</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                        <span className="text-gray-700">Total Comidas</span>
-                        <span className="font-bold text-purple-600">{monthlyStats.summary.total_meals} comidas</span>
-                      </div>
+                  {/* Carbs Widget */}
+                  <div className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-xl shadow-lg p-5 text-white flex flex-col justify-between h-32 relative overflow-hidden">
+                    <div className="relative z-10">
+                      <p className="font-medium opacity-90 text-sm">Carbohidratos</p>
+                      <p className="text-3xl font-bold mt-1 font-sans">
+                        {statsPeriod === 'day' ? todayStats?.total_carbs || 0 :
+                          statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_carbs || 0) :
+                            Math.round(monthlyStats?.summary.total_carbs || 0)}
+                        <span className="text-lg font-normal ml-1">g</span>
+                      </p>
+                    </div>
+                    <div className="absolute top-2 right-2 w-8 h-8 bg-white opacity-10 rounded-full"></div>
+                  </div>
+                </div>
+
+                {/* Modern Charts Section */}
+                {(statsPeriod === "week" || statsPeriod === "month") && (weeklyStats || monthlyStats) && (
+                  <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <h2 className="text-lg font-bold mb-6 text-gray-800 flex items-center">
+                      <span className="w-1 h-6 bg-[#2284AB] rounded mr-2"></span>
+                      Tendencia Calórica
+                    </h2>
+                    <div className="h-[300px] w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart
+                          data={statsPeriod === 'week' ? weeklyStats?.daily_stats : monthlyStats?.daily_stats}
+                          margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                        >
+                          <defs>
+                            <linearGradient id="colorCalories" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#2284AB" stopOpacity={0.3} />
+                              <stop offset="95%" stopColor="#2284AB" stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                          <XAxis
+                            dataKey="date"
+                            tickFormatter={(date) => {
+                              const d = new Date(date);
+                              return statsPeriod === 'week'
+                                ? d.toLocaleDateString('es-ES', { weekday: 'short' })
+                                : d.getDate().toString();
+                            }}
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                            dy={10}
+                          />
+                          <YAxis
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                          />
+                          <Tooltip
+                            contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                            cursor={{ stroke: '#2284AB', strokeWidth: 1, strokeDasharray: '4 4' }}
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="total_calories"
+                            stroke="#2284AB"
+                            strokeWidth={3}
+                            fillOpacity={1}
+                            fill="url(#colorCalories)"
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
                     </div>
                   </div>
                 )}
@@ -1108,7 +989,7 @@ export default function Dashboard() {
                 d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
               />
             </svg>
-            <span className="text-xs mt-0.5 font-medium">Platos</span>
+            <span className="text-xs mt-0.5 font-medium">Recomendaciones</span>
           </button>
 
           {/* Historial */}
@@ -1136,174 +1017,178 @@ export default function Dashboard() {
       </div>
 
       {/* Modal de Cámara */}
-      {showCamera && (
-        <CameraCapture
-          onCapture={handleImageCapture}
-          onClose={() => setShowCamera(false)}
-        />
-      )}
+      {
+        showCamera && (
+          <CameraCapture
+            onCapture={handleImageCapture}
+            onClose={() => setShowCamera(false)}
+          />
+        )
+      }
 
       {/* Modal de Reporte Semanal */}
-      {showReportModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-t-lg">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <div>
-                    <h2 className="text-2xl font-bold">Reporte Semanal</h2>
-                    <p className="text-sm text-indigo-100">Análisis generado con IA</p>
+      {
+        showReportModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+              <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-t-lg">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <div>
+                      <h2 className="text-2xl font-bold">Reporte Semanal</h2>
+                      <p className="text-sm text-indigo-100">Análisis generado con IA</p>
+                    </div>
                   </div>
+                  <button
+                    onClick={() => setShowReportModal(false)}
+                    className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
                 </div>
-                <button
-                  onClick={() => setShowReportModal(false)}
-                  className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+              </div>
+
+              <div className="p-6">
+                {loadingReport ? (
+                  <div className="flex flex-col items-center justify-center py-12">
+                    <svg className="animate-spin h-12 w-12 text-indigo-600 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p className="text-gray-600 text-lg font-semibold">Generando tu reporte personalizado...</p>
+                    <p className="text-gray-500 text-sm mt-2">Analizando tus datos con IA</p>
+                  </div>
+                ) : weeklyReport ? (
+                  <div className="space-y-6">
+                    {/* Resumen General */}
+                    <div className="bg-blue-50 rounded-lg p-5 border border-blue-200">
+                      <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <svg className="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Resumen
+                      </h3>
+                      <p className="text-gray-700 leading-relaxed">{weeklyReport.report.summary}</p>
+                    </div>
+
+                    {/* Datos Semanales */}
+                    <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
+                      <h3 className="text-lg font-bold text-gray-800 mb-3">Estadísticas de la Semana</h3>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-white p-3 rounded border">
+                          <p className="text-sm text-gray-600">Calorías Totales</p>
+                          <p className="text-xl font-bold text-indigo-600">{weeklyReport.weekly_data.total_calories.toLocaleString()}</p>
+                        </div>
+                        <div className="bg-white p-3 rounded border">
+                          <p className="text-sm text-gray-600">Promedio Diario</p>
+                          <p className="text-xl font-bold text-indigo-600">{Math.round(weeklyReport.weekly_data.avg_daily_calories)}</p>
+                        </div>
+                        <div className="bg-white p-3 rounded border">
+                          <p className="text-sm text-gray-600">Comidas Registradas</p>
+                          <p className="text-xl font-bold text-indigo-600">{weeklyReport.weekly_data.meals_count}</p>
+                        </div>
+                        <div className="bg-white p-3 rounded border">
+                          <p className="text-sm text-gray-600">Proteína Total</p>
+                          <p className="text-xl font-bold text-indigo-600">{Math.round(weeklyReport.weekly_data.total_protein)}g</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Logros */}
+                    {weeklyReport.report.achievements && weeklyReport.report.achievements.length > 0 && (
+                      <div className="bg-green-50 rounded-lg p-5 border border-green-200">
+                        <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                          <svg className="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          Logros de la Semana
+                        </h3>
+                        <ul className="space-y-2">
+                          {weeklyReport.report.achievements.map((achievement: string, index: number) => (
+                            <li key={index} className="flex items-start space-x-2">
+                              <span className="text-green-600 mt-1">✓</span>
+                              <span className="text-gray-700">{achievement}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Áreas de Mejora */}
+                    {weeklyReport.report.areas_to_improve && weeklyReport.report.areas_to_improve.length > 0 && (
+                      <div className="bg-yellow-50 rounded-lg p-5 border border-yellow-200">
+                        <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                          <svg className="w-5 h-5 mr-2 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                          </svg>
+                          Áreas de Mejora
+                        </h3>
+                        <ul className="space-y-2">
+                          {weeklyReport.report.areas_to_improve.map((area: string, index: number) => (
+                            <li key={index} className="flex items-start space-x-2">
+                              <span className="text-yellow-600 mt-1">⚠</span>
+                              <span className="text-gray-700">{area}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Recomendaciones */}
+                    {weeklyReport.report.recommendations && weeklyReport.report.recommendations.length > 0 && (
+                      <div className="bg-purple-50 rounded-lg p-5 border border-purple-200">
+                        <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                          <svg className="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                          </svg>
+                          Recomendaciones
+                        </h3>
+                        <ul className="space-y-2">
+                          {weeklyReport.report.recommendations.map((rec: string, index: number) => (
+                            <li key={index} className="flex items-start space-x-2">
+                              <span className="text-purple-600 mt-1">💡</span>
+                              <span className="text-gray-700">{rec}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Objetivos para la Próxima Semana */}
+                    {weeklyReport.report.next_week_goals && weeklyReport.report.next_week_goals.length > 0 && (
+                      <div className="bg-indigo-50 rounded-lg p-5 border border-indigo-200">
+                        <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                          <svg className="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                          </svg>
+                          Objetivos para la Próxima Semana
+                        </h3>
+                        <ul className="space-y-2">
+                          {weeklyReport.report.next_week_goals.map((goal: string, index: number) => (
+                            <li key={index} className="flex items-start space-x-2">
+                              <span className="text-indigo-600 mt-1">🎯</span>
+                              <span className="text-gray-700">{goal}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">No se pudo generar el reporte</p>
+                  </div>
+                )}
               </div>
             </div>
-
-            <div className="p-6">
-              {loadingReport ? (
-                <div className="flex flex-col items-center justify-center py-12">
-                  <svg className="animate-spin h-12 w-12 text-indigo-600 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  <p className="text-gray-600 text-lg font-semibold">Generando tu reporte personalizado...</p>
-                  <p className="text-gray-500 text-sm mt-2">Analizando tus datos con IA</p>
-                </div>
-              ) : weeklyReport ? (
-                <div className="space-y-6">
-                  {/* Resumen General */}
-                  <div className="bg-blue-50 rounded-lg p-5 border border-blue-200">
-                    <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
-                      <svg className="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      Resumen
-                    </h3>
-                    <p className="text-gray-700 leading-relaxed">{weeklyReport.report.summary}</p>
-                  </div>
-
-                  {/* Datos Semanales */}
-                  <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
-                    <h3 className="text-lg font-bold text-gray-800 mb-3">Estadísticas de la Semana</h3>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="bg-white p-3 rounded border">
-                        <p className="text-sm text-gray-600">Calorías Totales</p>
-                        <p className="text-xl font-bold text-indigo-600">{weeklyReport.weekly_data.total_calories.toLocaleString()}</p>
-                      </div>
-                      <div className="bg-white p-3 rounded border">
-                        <p className="text-sm text-gray-600">Promedio Diario</p>
-                        <p className="text-xl font-bold text-indigo-600">{Math.round(weeklyReport.weekly_data.avg_daily_calories)}</p>
-                      </div>
-                      <div className="bg-white p-3 rounded border">
-                        <p className="text-sm text-gray-600">Comidas Registradas</p>
-                        <p className="text-xl font-bold text-indigo-600">{weeklyReport.weekly_data.meals_count}</p>
-                      </div>
-                      <div className="bg-white p-3 rounded border">
-                        <p className="text-sm text-gray-600">Proteína Total</p>
-                        <p className="text-xl font-bold text-indigo-600">{Math.round(weeklyReport.weekly_data.total_protein)}g</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Logros */}
-                  {weeklyReport.report.achievements && weeklyReport.report.achievements.length > 0 && (
-                    <div className="bg-green-50 rounded-lg p-5 border border-green-200">
-                      <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
-                        <svg className="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        Logros de la Semana
-                      </h3>
-                      <ul className="space-y-2">
-                        {weeklyReport.report.achievements.map((achievement: string, index: number) => (
-                          <li key={index} className="flex items-start space-x-2">
-                            <span className="text-green-600 mt-1">✓</span>
-                            <span className="text-gray-700">{achievement}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Áreas de Mejora */}
-                  {weeklyReport.report.areas_to_improve && weeklyReport.report.areas_to_improve.length > 0 && (
-                    <div className="bg-yellow-50 rounded-lg p-5 border border-yellow-200">
-                      <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
-                        <svg className="w-5 h-5 mr-2 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                        Áreas de Mejora
-                      </h3>
-                      <ul className="space-y-2">
-                        {weeklyReport.report.areas_to_improve.map((area: string, index: number) => (
-                          <li key={index} className="flex items-start space-x-2">
-                            <span className="text-yellow-600 mt-1">⚠</span>
-                            <span className="text-gray-700">{area}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Recomendaciones */}
-                  {weeklyReport.report.recommendations && weeklyReport.report.recommendations.length > 0 && (
-                    <div className="bg-purple-50 rounded-lg p-5 border border-purple-200">
-                      <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
-                        <svg className="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                        </svg>
-                        Recomendaciones
-                      </h3>
-                      <ul className="space-y-2">
-                        {weeklyReport.report.recommendations.map((rec: string, index: number) => (
-                          <li key={index} className="flex items-start space-x-2">
-                            <span className="text-purple-600 mt-1">💡</span>
-                            <span className="text-gray-700">{rec}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Objetivos para la Próxima Semana */}
-                  {weeklyReport.report.next_week_goals && weeklyReport.report.next_week_goals.length > 0 && (
-                    <div className="bg-indigo-50 rounded-lg p-5 border border-indigo-200">
-                      <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
-                        <svg className="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                        </svg>
-                        Objetivos para la Próxima Semana
-                      </h3>
-                      <ul className="space-y-2">
-                        {weeklyReport.report.next_week_goals.map((goal: string, index: number) => (
-                          <li key={index} className="flex items-start space-x-2">
-                            <span className="text-indigo-600 mt-1">🎯</span>
-                            <span className="text-gray-700">{goal}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <p className="text-gray-500">No se pudo generar el reporte</p>
-                </div>
-              )}
-            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )
+      }
+    </div >
   );
 }

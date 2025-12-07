@@ -41,10 +41,16 @@ export const auth = {
         password2: string;
         first_name?: string;
         last_name?: string;
-        weight?: number;
-        height?: number;
-        age?: number;
+        weight?: number | string;
+        height?: number | string;
+        age?: number | string;
         city?: string;
+        gender?: string;
+        goal_type?: string;
+        target_calories?: number | string;
+        target_protein?: number | string;
+        target_carbs?: number | string;
+        target_fats?: number | string;
     }) => api.post<RegisterResponse>('/auth/register/', userData),
 
     login: (credentials: { username: string; password: string }) =>

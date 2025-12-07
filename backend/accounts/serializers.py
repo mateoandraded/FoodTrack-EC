@@ -8,7 +8,9 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'username', 'email', 'first_name', 'last_name',
-                  'weight', 'height', 'age', 'city', 'created_at', 'updated_at']
+                  'weight', 'height', 'age', 'city', 'gender', 'goal_type', 
+                  'target_calories', 'target_protein', 'target_carbs', 'target_fats',
+                  'created_at', 'updated_at']
         read_only_fields = ['id', 'created_at', 'updated_at']
 
 
@@ -23,11 +25,16 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['username', 'email', 'password', 'password2', 'first_name',
-                  'last_name', 'weight', 'height', 'age', 'city']
+                  'last_name', 'weight', 'height', 'age', 'city', 'gender', 'goal_type',
+                  'target_calories', 'target_protein', 'target_carbs', 'target_fats']
         extra_kwargs = {
             'first_name': {'required': False},
             'last_name': {'required': False},
-            'email': {'required': True}
+            'email': {'required': True},
+            'target_calories': {'required': False},
+            'target_protein': {'required': False},
+            'target_carbs': {'required': False},
+            'target_fats': {'required': False},
         }
 
     def validate(self, attrs):
@@ -37,7 +44,21 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data.pop("password2")
+        
+        # Extraer campos de metas personalizadas si existen
+        custom_targets = {
+            'target_calories': validated_data.get('target_calories'),
+            'target_protein': validated_data.get('target_protein'),
+            'target_carbs': validated_data.get('target_carbs'),
+            'target_fats': validated_data.get('target_fats'),
+        }
+        
         user = User.objects.create_user(**validated_data)
+        
+        # Si NO se enviaron metas personalizadas (o alguna está vacía/0), calcularlas
+        if not all(custom_targets.values()):
+            user.calculate_nutritional_targets()
+            
         return user
 
 
