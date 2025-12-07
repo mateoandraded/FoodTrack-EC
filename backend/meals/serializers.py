@@ -31,7 +31,9 @@ class MealSerializer(serializers.ModelSerializer):
 class MealCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Meal
-        fields = ['description', 'photo', 'meal_type', 'eaten_at']
+        fields = ['description', 'photo', 'meal_type', 'eaten_at',
+                  'estimated_calories', 'estimated_protein', 
+                  'estimated_carbs', 'estimated_fats']
 
 
 

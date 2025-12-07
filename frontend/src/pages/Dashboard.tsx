@@ -4,15 +4,22 @@ import { useAuth } from "../context/AuthContext";
 import { analytics, meals } from "../services/api";
 import type { DailyStats, WeeklyStats, MonthlyStats, NutritionSummary } from "../services/index";
 import CameraCapture from "../components/CameraCapture";
+import GoalsModal from "../components/GoalsModal";
+import ManualEntryModal from "../components/ManualEntryModal";
 import History from "./History";
 import Plates from "./Plates";
 import {
   AreaChart,
   Area,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
 
   RadialBarChart,
   RadialBar,
-  Legend,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -29,6 +36,8 @@ export default function Dashboard() {
   const [todayStats, setTodayStats] = useState<DailyStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [showCamera, setShowCamera] = useState(false);
+  const [showManualEntry, setShowManualEntry] = useState(false);
+  const [showGoalsModal, setShowGoalsModal] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   // Estados para estadísticas
@@ -327,7 +336,7 @@ export default function Dashboard() {
         </div>
         <div className="flex items-center space-x-2">
           <button
-            onClick={() => alert("Función de editar metas próximamente")}
+            onClick={() => setShowGoalsModal(true)}
             className="bg-emerald-800 hover:bg-emerald-700 px-3 py-2 rounded-md font-medium transition text-white text-sm"
             title="Editar metas"
           >
@@ -410,23 +419,23 @@ export default function Dashboard() {
                       data={[
                         {
                           name: "Grasas",
-                          value: Math.min(todayStats?.total_fats || 0, dailyGoals.fats),
+                          value: Math.min(todayStats?.total_fats || 0, Math.max(dailyGoals.fats, 1)),
                           fullValue: todayStats?.total_fats || 0,
-                          max: dailyGoals.fats,
+                          max: Math.max(dailyGoals.fats, 1),
                           fill: "#10B981"
                         },
                         {
                           name: "Proteínas",
-                          value: Math.min(todayStats?.total_protein || 0, dailyGoals.protein),
+                          value: Math.min(todayStats?.total_protein || 0, Math.max(dailyGoals.protein, 1)),
                           fullValue: todayStats?.total_protein || 0,
-                          max: dailyGoals.protein,
+                          max: Math.max(dailyGoals.protein, 1),
                           fill: "#EF4444"
                         },
                         {
                           name: "Carbohidratos",
-                          value: Math.min(todayStats?.total_carbs || 0, dailyGoals.carbs),
+                          value: Math.min(todayStats?.total_carbs || 0, Math.max(dailyGoals.carbs, 1)),
                           fullValue: todayStats?.total_carbs || 0,
-                          max: dailyGoals.carbs,
+                          max: Math.max(dailyGoals.carbs, 1),
                           fill: "#F59E0B"
                         },
                       ]}
@@ -736,58 +745,150 @@ export default function Dashboard() {
                 </div>
 
                 {/* Modern Charts Section */}
-                {(statsPeriod === "week" || statsPeriod === "month") && (weeklyStats || monthlyStats) && (
-                  <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
-                    <h2 className="text-lg font-bold mb-6 text-gray-800 flex items-center">
-                      <span className="w-1 h-6 bg-[#2284AB] rounded mr-2"></span>
-                      Tendencia Calórica
-                    </h2>
-                    <div className="h-[300px] w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart
-                          data={statsPeriod === 'week' ? weeklyStats?.daily_stats : monthlyStats?.daily_stats}
-                          margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-                        >
-                          <defs>
-                            <linearGradient id="colorCalories" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#2284AB" stopOpacity={0.3} />
-                              <stop offset="95%" stopColor="#2284AB" stopOpacity={0} />
-                            </linearGradient>
-                          </defs>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                          <XAxis
-                            dataKey="date"
-                            tickFormatter={(date) => {
-                              const d = new Date(date);
-                              return statsPeriod === 'week'
-                                ? d.toLocaleDateString('es-ES', { weekday: 'short' })
-                                : d.getDate().toString();
-                            }}
-                            axisLine={false}
-                            tickLine={false}
-                            tick={{ fill: '#9CA3AF', fontSize: 12 }}
-                            dy={10}
-                          />
-                          <YAxis
-                            axisLine={false}
-                            tickLine={false}
-                            tick={{ fill: '#9CA3AF', fontSize: 12 }}
-                          />
-                          <Tooltip
-                            contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
-                            cursor={{ stroke: '#2284AB', strokeWidth: 1, strokeDasharray: '4 4' }}
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="total_calories"
-                            stroke="#2284AB"
-                            strokeWidth={3}
-                            fillOpacity={1}
-                            fill="url(#colorCalories)"
-                          />
-                        </AreaChart>
-                      </ResponsiveContainer>
-                    </div>
+                {((statsPeriod === "day" && todayStats) || ((statsPeriod === "week" || statsPeriod === "month") && (weeklyStats || monthlyStats))) && (
+                  <div className="space-y-6">
+                    {/* Gráficos Diarios */}
+                    {statsPeriod === "day" && todayStats && (
+                      <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                        <h2 className="text-lg font-bold mb-6 text-gray-800 flex items-center">
+                          <span className="w-1 h-6 bg-purple-500 rounded mr-2"></span>
+                          Distribución Diaria (Macros)
+                        </h2>
+                        <div className="h-[250px] w-full flex items-center justify-center">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={[
+                                  { name: 'Proteínas', value: todayStats.total_protein || 0, color: '#EF4444' },
+                                  { name: 'Carbs', value: todayStats.total_carbs || 0, color: '#F59E0B' },
+                                  { name: 'Grasas', value: todayStats.total_fats || 0, color: '#10B981' },
+                                ]}
+                                cx="50%"
+                                cy="50%"
+                                innerRadius={60}
+                                outerRadius={80}
+                                paddingAngle={5}
+                                dataKey="value"
+                              >
+                                {
+                                  [
+                                    { name: 'Proteínas', value: todayStats.total_protein || 0, color: '#EF4444' },
+                                    { name: 'Carbs', value: todayStats.total_carbs || 0, color: '#F59E0B' },
+                                    { name: 'Grasas', value: todayStats.total_fats || 0, color: '#10B981' },
+                                  ].map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.color} />
+                                  ))
+                                }
+                              </Pie>
+                              <Tooltip />
+                              <Legend verticalAlign="bottom" height={36} />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        </div>
+                      </div>
+                    )}
+                    {/* Tendencia Calórica - Area Chart (Week/Month only) */}
+                    {(statsPeriod === 'week' || statsPeriod === 'month') && (
+                      <>
+                        <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                          <h2 className="text-lg font-bold mb-6 text-gray-800 flex items-center">
+                            <span className="w-1 h-6 bg-[#2284AB] rounded mr-2"></span>
+                            Tendencia de Calorías ({statsPeriod === 'month' ? 'Mes' : 'Semana'})
+                          </h2>
+                          <div className="h-[250px] w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <AreaChart
+                                data={statsPeriod === 'week' ? weeklyStats?.daily_stats : monthlyStats?.daily_stats}
+                                margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                              >
+                                <defs>
+                                  <linearGradient id="colorCalories" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#2284AB" stopOpacity={0.3} />
+                                    <stop offset="95%" stopColor="#2284AB" stopOpacity={0} />
+                                  </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                                <XAxis
+                                  dataKey="date"
+                                  tickFormatter={(date) => {
+                                    const d = new Date(date);
+                                    return statsPeriod === 'week'
+                                      ? d.toLocaleDateString('es-ES', { weekday: 'short' })
+                                      : d.getDate().toString();
+                                  }}
+                                  axisLine={false}
+                                  tickLine={false}
+                                  tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                                  dy={10}
+                                />
+                                <YAxis
+                                  axisLine={false}
+                                  tickLine={false}
+                                  tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                                />
+                                <Tooltip
+                                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                                  cursor={{ stroke: '#2284AB', strokeWidth: 1, strokeDasharray: '4 4' }}
+                                />
+                                <Area
+                                  type="monotone"
+                                  dataKey="total_calories"
+                                  stroke="#2284AB"
+                                  strokeWidth={3}
+                                  fillOpacity={1}
+                                  fill="url(#colorCalories)"
+                                />
+                              </AreaChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
+
+                        {/* Stacked Bar Chart for Macros (Month/Week) */}
+                        <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                          <h2 className="text-lg font-bold mb-6 text-gray-800 flex items-center">
+                            <span className="w-1 h-6 bg-emerald-500 rounded mr-2"></span>
+                            Distribución de Macros ({statsPeriod === 'month' ? 'Mes' : 'Semana'})
+                          </h2>
+                          <div className="h-[300px] w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <BarChart
+                                data={statsPeriod === 'week' ? weeklyStats?.daily_stats : monthlyStats?.daily_stats}
+                                margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                              >
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                                <XAxis
+                                  dataKey="date"
+                                  tickFormatter={(date) => {
+                                    const d = new Date(date);
+                                    return statsPeriod === 'week'
+                                      ? d.toLocaleDateString('es-ES', { weekday: 'short' })
+                                      : d.getDate().toString();
+                                  }}
+                                  axisLine={false}
+                                  tickLine={false}
+                                  tick={{ fill: '#6B7280', fontSize: 12 }}
+                                />
+                                <YAxis
+                                  axisLine={false}
+                                  tickLine={false}
+                                  tick={{ fill: '#6B7280', fontSize: 12 }}
+                                />
+                                <Tooltip
+                                  cursor={{ fill: '#F3F4F6' }}
+                                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+                                />
+                                <Legend />
+                                <Bar dataKey="total_protein" name="Proteínas" stackId="a" fill="#EF4444" radius={[0, 0, 4, 4]} />
+                                <Bar dataKey="total_carbs" name="Carbohidratos" stackId="a" fill="#F59E0B" />
+                                <Bar dataKey="total_fats" name="Grasas" stackId="a" fill="#10B981" radius={[4, 4, 0, 0]} />
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+
                   </div>
                 )}
               </>
@@ -814,20 +915,38 @@ export default function Dashboard() {
               </p>
 
               <div className="space-y-3">
-                {/* Botón Cámara */}
-                <button
-                  onClick={() => setShowCamera(true)}
-                  disabled={uploadingImage}
-                  className="w-full nature-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                      d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                      d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  <span>Tomar foto</span>
-                </button>
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Botón Cámara */}
+                  <button
+                    onClick={() => setShowCamera(true)}
+                    disabled={uploadingImage}
+                    className="nature-gradient text-white py-4 rounded-xl font-medium hover:opacity-90 transition flex flex-col items-center justify-center space-y-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+                  >
+                    <div className="bg-white/20 p-3 rounded-full">
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                          d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                          d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    </div>
+                    <span>Cámara</span>
+                  </button>
+
+                  {/* Botón Manual */}
+                  <button
+                    onClick={() => setShowManualEntry(true)}
+                    disabled={uploadingImage}
+                    className="bg-white border-2 border-dashed border-[#2284AB] text-[#2284AB] py-4 rounded-xl font-medium hover:bg-[#2284AB]/5 transition flex flex-col items-center justify-center space-y-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <div className="bg-[#2284AB]/10 p-3 rounded-full">
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    </div>
+                    <span>Manual</span>
+                  </button>
+                </div>
 
                 {/* Botón Galería */}
                 <label className={`w-full bg-indigo-600 text-white py-3 rounded-md font-medium flex items-center justify-center space-x-2 transition shadow-sm ${uploadingImage
@@ -939,33 +1058,22 @@ export default function Dashboard() {
                 d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
               />
             </svg>
-            <span className="text-xs mt-0.5 font-medium">Stats</span>
+            <span className="text-xs mt-0.5 font-medium">Estadísticas</span>
           </button>
 
-          {/* Tomar Foto - Botón Central */}
+          {/* Tomar Foto / Agregar - Botón Central */}
           <button
             onClick={() => setActiveNav("foto")}
             className="flex flex-col items-center justify-center -mt-6"
           >
-            <div className="nature-gradient rounded-full p-4 shadow-lg border-4 border-white">
+            <div className="nature-gradient rounded-full p-4 shadow-lg border-4 border-white transform active:scale-95 transition-transform">
               <svg
                 className="w-7 h-7 text-white"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
               </svg>
             </div>
           </button>
@@ -1016,7 +1124,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Modal de Cámara */}
       {
         showCamera && (
           <CameraCapture
@@ -1025,6 +1132,24 @@ export default function Dashboard() {
           />
         )
       }
+
+      <GoalsModal
+        isOpen={showGoalsModal}
+        onClose={() => setShowGoalsModal(false)}
+        currentUser={user}
+        onUpdate={() => {
+          window.location.reload();
+        }}
+      />
+
+      <ManualEntryModal
+        isOpen={showManualEntry}
+        onClose={() => setShowManualEntry(false)}
+        onSuccess={() => {
+          loadTodayStats();
+          setActiveNav("home");
+        }}
+      />
 
       {/* Modal de Reporte Semanal */}
       {

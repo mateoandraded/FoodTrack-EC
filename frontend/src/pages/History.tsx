@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Search, ChevronRight } from 'lucide-react';
-import DishDetailModal from '../components/DishDetailModal';
+import { Search } from 'lucide-react';
+import DayDetailsModal from '../components/DayDetailsModal';
+
 import { meals } from '../services/api';
 
 interface HistoryItem {
@@ -26,9 +27,9 @@ interface HistoryItem {
 
 const History = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDish, setSelectedDish] = useState<HistoryItem | null>(null);
   const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedDay, setSelectedDay] = useState<{ date: string; meals: HistoryItem[] } | null>(null);
 
   useEffect(() => {
     loadHistory();
@@ -102,15 +103,7 @@ const History = () => {
     item.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const totalCalories = filteredHistory.reduce((sum, item) => sum + item.calories, 0);
-  const totalPlates = filteredHistory.length;
-  const avgConfidence = Math.round(filteredHistory.reduce((sum, item) => sum + item.confidence, 0) / filteredHistory.length);
 
-  const getConfidenceBadgeColor = (confidence: number) => {
-    if (confidence >= 90) return 'bg-green-100 text-green-700';
-    if (confidence >= 80) return 'bg-yellow-100 text-yellow-700';
-    return 'bg-orange-100 text-orange-700';
-  };
 
   if (loading) {
     return (
@@ -168,9 +161,12 @@ const History = () => {
             <div
               key={dateStr}
               onClick={() => {
-                alert(`Mostrando ${items.length} comidas del ${formattedDate}`);
+                setSelectedDay({
+                  date: `${dayName}, ${formattedDate}`,
+                  meals: items
+                });
               }}
-              className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-2xl shadow-md p-4 aspect-square flex flex-col justify-between cursor-pointer hover:shadow-lg transition-all transform hover:-translate-y-1 text-white relative overflow-hidden"
+              className="bg-gradient-to-br from-amber-500 to-emerald-600 rounded-2xl shadow-md p-4 aspect-square flex flex-col justify-between cursor-pointer hover:shadow-lg transition-all transform hover:-translate-y-1 text-white relative overflow-hidden"
             >
               <div className="relative z-10">
                 <p className="text-2xl font-bold font-sans capitalize">{dayName}</p>
@@ -194,6 +190,15 @@ const History = () => {
         <div className="text-center py-12">
           <p className="text-gray-500">No se encontraron comidas.</p>
         </div>
+      )}
+
+      {selectedDay && (
+        <DayDetailsModal
+          isOpen={!!selectedDay}
+          onClose={() => setSelectedDay(null)}
+          date={selectedDay.date}
+          meals={selectedDay.meals}
+        />
       )}
     </div>
   );

@@ -199,6 +199,22 @@ class MealViewSet(viewsets.ModelViewSet):
                 if yolo_labels:
                     dish_name = yolo_labels[0]
 
+            # Helper to safely get macro value
+            def get_macro(data, keys):
+                if not data: return 0
+                for k in keys:
+                    if k in data and data[k] is not None:
+                        try:
+                            return float(data[k])
+                        except (ValueError, TypeError):
+                            continue
+                return 0
+
+            cal = get_macro(macros, ['calorias', 'calories', 'Calories', 'energy', 'Energy'])
+            prot = get_macro(macros, ['proteina', 'protein', 'Protein'])
+            carb = get_macro(macros, ['carbohidratos', 'carbs', 'Carbs'])
+            fat = get_macro(macros, ['grasas', 'fat', 'Fat', 'fats'])
+
             # 3. Crear Meal en la base de datos
             meal = Meal.objects.create(
                 user=request.user,
@@ -206,10 +222,10 @@ class MealViewSet(viewsets.ModelViewSet):
                 description=dish_name or 'Plato detectado',
                 analysis_status='completed',
                 detected_foods=detection_result,
-                estimated_calories=int(macros.get('calorias', 0)) if macros and macros.get('calorias') else None,
-                estimated_protein=float(macros.get('proteina', 0)) if macros and macros.get('proteina') else None,
-                estimated_carbs=float(macros.get('carbohidratos', 0)) if macros and macros.get('carbohidratos') else None,
-                estimated_fats=float(macros.get('grasas', 0)) if macros and macros.get('grasas') else None
+                estimated_calories=int(cal) if cal > 0 else 0,
+                estimated_protein=prot,
+                estimated_carbs=carb,
+                estimated_fats=fat
             )
 
             # Guardar la foto

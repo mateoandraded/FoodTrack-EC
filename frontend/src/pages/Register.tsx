@@ -71,6 +71,13 @@ export default function Register() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    // Validación final antes de enviar
+    if (!formData.goal_type) {
+      setError("Por favor selecciona una meta antes de finalizar.");
+      return;
+    }
+
     setLoading(true);
 
     try {

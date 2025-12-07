@@ -95,4 +95,6 @@ class ChangePasswordSerializer(serializers.Serializer):
 class UpdateProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'email', 'weight', 'height', 'age', 'city']
+        fields = ['first_name', 'last_name', 'email', 'weight', 'height', 'age', 'city', 
+                  'gender', 'goal_type', 'target_calories', 'target_protein', 
+                  'target_carbs', 'target_fats']
