@@ -86,15 +86,6 @@ const Plates = () => {
 
   return (
     <div className="p-4 md:p-6 space-y-3 md:space-y-4 pb-20">
-      <div className="fixed bottom-20 right-4 z-40">
-        <button
-          onClick={() => setShowCamera(true)}
-          className="nature-gradient text-white p-4 rounded-full shadow-lg hover:opacity-90 transition-all animate-pulse"
-        >
-          <Camera size={24} />
-        </button>
-      </div>
-
       <div className="mb-2 md:mb-4">
         <p className="text-sm font-medium">"Acorde a tus metas, te sugerimos estos 6 platos que encajan perfectamente en tu dieta hoy."</p>
       </div>
@@ -104,7 +95,7 @@ const Plates = () => {
         <input
           type="text"
           placeholder="Buscar plato..."
-          className="w-full pl-10 pr-4 py-2 md:py-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full pl-10 pr-4 py-2 md:py-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0033A0]"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -115,7 +106,7 @@ const Plates = () => {
           <button
             key={filter}
             className={`px-3 md:px-4 py-1 md:py-2 rounded-full font-semibold text-xs md:text-sm whitespace-nowrap transition-all ${activeFilter === filter
-              ? 'bg-[#2284AB] text-white'
+              ? 'bg-[#0033A0] text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             onClick={() => setActiveFilter(filter)}
@@ -128,7 +119,7 @@ const Plates = () => {
       {loadingRecommendations ? (
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <svg className="animate-spin h-12 w-12 mx-auto text-[#2284AB]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <svg className="animate-spin h-12 w-12 mx-auto text-[#0033A0]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
@@ -142,7 +133,7 @@ const Plates = () => {
               <div key={dish.id} className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden">
                 <div className="relative w-full aspect-square overflow-hidden bg-gray-100">
                   <img src={dish.image} alt={dish.name} className="w-full h-full object-cover" />
-                  <span className="absolute top-1 right-1 bg-[#2284AB] text-white text-xs font-semibold px-1.5 py-0.5 rounded">
+                  <span className="absolute top-1 right-1 bg-[#0033A0] text-white text-xs font-semibold px-1.5 py-0.5 rounded">
                     {dish.region}
                   </span>
                 </div>
@@ -209,7 +200,7 @@ const Plates = () => {
       {loading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#2284AB] mx-auto"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0033A0] mx-auto"></div>
             <p className="mt-4 text-gray-700">Detectando plato...</p>
             <p className="text-sm text-gray-500 mt-2">Esto puede tomar unos segundos</p>
           </div>

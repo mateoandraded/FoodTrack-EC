@@ -28,7 +28,7 @@ export default function ForgotPassword() {
                 <div className="max-w-md mx-auto w-full">
                     <div className="bg-white rounded-lg shadow p-6">
                         <div className="text-center mb-5">
-                            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-600 rounded-lg shadow mb-3">
+                            <div className="inline-flex items-center justify-center w-16 h-16 bg-[#0033A0] rounded-lg shadow mb-3">
                                 <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -38,7 +38,7 @@ export default function ForgotPassword() {
                                 <p className="text-sm text-gray-700 mb-1">
                                     Hemos enviado un correo a
                                 </p>
-                                <p className="text-base font-semibold text-green-700 mb-1">{email}</p>
+                                <p className="text-base font-semibold text-[#0033A0] mb-1">{email}</p>
                                 <p className="text-xs text-gray-600">
                                     con las instrucciones para recuperar tu contraseña.
                                 </p>
@@ -54,7 +54,7 @@ export default function ForgotPassword() {
                         </div>
                         <Link
                             to="/login"
-                            className="block w-full bg-slate-700 text-white font-medium py-2.5 rounded-md hover:bg-slate-800 transition text-center shadow-sm"
+                            className="block w-full bg-[#0033A0] text-white font-medium py-2.5 rounded-md hover:bg-[#002080] transition text-center shadow-sm"
                         >
                             Volver al inicio de sesión
                         </Link>
@@ -69,7 +69,7 @@ export default function ForgotPassword() {
             <div className="max-w-md mx-auto w-full">
                 {/* Logo/Icon Section */}
                 <div className="text-center mb-6">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-700 rounded-lg shadow mb-3">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-[#0033A0] rounded-lg shadow mb-3">
                         <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
@@ -110,7 +110,7 @@ export default function ForgotPassword() {
                         </div>
 
                         <button
-                            className="w-full bg-slate-700 text-white font-medium py-2.5 rounded-md hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-sm mt-5"
+                            className="w-full bg-[#0033A0] text-white font-medium py-2.5 rounded-md hover:bg-[#002080] transition disabled:opacity-50 disabled:cursor-not-allowed shadow-sm mt-5"
                             type="submit"
                             disabled={loading}
                         >

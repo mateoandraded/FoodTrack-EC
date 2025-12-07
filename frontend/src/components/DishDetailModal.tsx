@@ -54,7 +54,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
     <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end md:items-center justify-center p-4">
       <div className="bg-white rounded-t-3xl md:rounded-lg w-full md:max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header - Using Blue Instead of Green */}
-        <div className="relative h-40 md:h-48 bg-gradient-to-b from-blue-400 to-blue-600 text-white p-6 flex flex-col justify-between">
+        <div className="relative h-40 md:h-48 bg-gradient-to-b from-[#0033A0] to-[#4F7DDB] text-white p-6 flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <div>
               <p className="text-sm font-semibold">Identificado con éxito</p>
@@ -76,7 +76,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
             onClick={() => setActiveTab('nutricion')}
             className={`flex-1 px-4 py-3 text-center font-semibold text-sm transition-colors ${
               activeTab === 'nutricion'
-                ? 'border-b-2 border-blue-500 text-blue-600'
+                ? 'border-b-2 border-[#0033A0] text-[#0033A0]'
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
@@ -86,7 +86,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
             onClick={() => setActiveTab('acerca')}
             className={`flex-1 px-4 py-3 text-center font-semibold text-sm transition-colors ${
               activeTab === 'acerca'
-                ? 'border-b-2 border-blue-500 text-blue-600'
+                ? 'border-b-2 border-[#0033A0] text-[#0033A0]'
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
@@ -121,10 +121,10 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-2">
                     <label className="text-sm font-semibold text-gray-700">Proteínas</label>
-                    <span className="text-lg font-bold text-blue-600">{dish.nutrition.protein} g</span>
+                    <span className="text-lg font-bold text-[#0033A0]">{dish.nutrition.protein} g</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-                    <div className="bg-blue-600 h-3 rounded-full" style={{ width: `${(dish.nutrition.protein / 150) * 100}%` }}></div>
+                    <div className="bg-[#0033A0] h-3 rounded-full" style={{ width: `${(dish.nutrition.protein / 150) * 100}%` }}></div>
                   </div>
                   <p className="text-xs text-gray-500 mt-1">{Math.round((dish.nutrition.protein / 150) * 100)}% de la ingesta recomendada (150g)</p>
                 </div>
@@ -206,7 +206,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                   <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-semibold text-gray-700">Proteína</span>
-                      <span className="text-sm text-blue-600 font-bold">{dish.nutrition.protein}g</span>
+                      <span className="text-sm text-[#0033A0] font-bold">{dish.nutrition.protein}g</span>
                     </div>
                     <p className="text-xs text-gray-600">
                       {dish.nutrition.protein >= 25 ? '✓ Excelente aporte proteico - ideal para músculos y recuperación' : dish.nutrition.protein >= 15 ? '✓ Buen aporte proteico' : '○ Aporte moderado de proteína'}
@@ -256,7 +256,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
           {/* Botón Cerrar */}
           <button
             onClick={onClose}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition mb-4"
+            className="w-full bg-[#0033A0] hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition mb-4"
           >
             Cerrar
           </button>

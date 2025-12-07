@@ -8,8 +8,18 @@ from typing import Dict, List, Any, Optional
 from openai import OpenAI
 from django.conf import settings
 
-# Inicializar cliente OpenAI
-client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
+# Inicializar cliente OpenAI (obtener API key desde Django settings)
+api_key = getattr(settings, 'OPENAI_API_KEY', None) or os.getenv('OPENAI_API_KEY')
+client = OpenAI(api_key=api_key) if api_key else None
+
+
+def _check_client():
+    """Verifica si el cliente OpenAI está disponible"""
+    if client is None:
+        raise ValueError(
+            "OpenAI API key no configurada. "
+            "Agregue OPENAI_API_KEY a su archivo .env en la raíz del proyecto."
+        )
 
 
 class OpenAIRecommendationService:

@@ -53,7 +53,7 @@ export default function DayDetailsModal({ isOpen, onClose, date, meals }: DayDet
                     }`}
             >
                 {/* Header */}
-                <div className="bg-[#2284AB] p-6 text-white relative overflow-hidden">
+                <div className="bg-[#0033A0] p-6 text-white relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-xl"></div>
                     <div className="relative z-10 flex justify-between items-start">
                         <div>

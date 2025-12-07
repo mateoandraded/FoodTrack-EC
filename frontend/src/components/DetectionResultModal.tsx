@@ -96,7 +96,7 @@ export default function DetectionResultModal({ result, onClose }: Props) {
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="flex-1 bg-[#2284AB] text-white py-3 rounded-lg font-semibold hover:bg-[#1a6a8a] transition-colors"
+              className="flex-1 bg-[#0033A0] text-white py-3 rounded-lg font-semibold hover:bg-[#1a6a8a] transition-colors"
             >
               Ver en Mi Historial
             </button>

@@ -61,7 +61,7 @@ const GoalsModal = ({ isOpen, onClose, currentUser, onUpdate }: GoalsModalProps)
             <div className="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden scale-100 animate-in zoom-in-95 duration-200">
                 <div className="flex justify-between items-center p-5 border-b border-gray-100 bg-gray-50">
                     <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                        <Calculator className="w-5 h-5 text-[#2284AB]" />
+                        <Calculator className="w-5 h-5 text-[#0033A0]" />
                         Editar Metas
                     </h2>
                     <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
@@ -76,7 +76,7 @@ const GoalsModal = ({ isOpen, onClose, currentUser, onUpdate }: GoalsModalProps)
                             name="goal_type"
                             value={formData.goal_type}
                             onChange={handleChange}
-                            className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#2284AB]/20 focus:border-[#2284AB] outline-none transition-all"
+                            className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#0033A0]/20 focus:border-[#0033A0] outline-none transition-all"
                         >
                             <option value="loss">Bajar de peso</option>
                             <option value="maintain">Mantener peso</option>
@@ -93,7 +93,7 @@ const GoalsModal = ({ isOpen, onClose, currentUser, onUpdate }: GoalsModalProps)
                                 name="target_calories"
                                 value={formData.target_calories}
                                 onChange={handleChange}
-                                className="w-full p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#2284AB]/20 focus:border-[#2284AB] outline-none transition-all font-semibold text-gray-800"
+                                className="w-full p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#0033A0]/20 focus:border-[#0033A0] outline-none transition-all font-semibold text-gray-800"
                             />
                         </div>
 
@@ -135,7 +135,7 @@ const GoalsModal = ({ isOpen, onClose, currentUser, onUpdate }: GoalsModalProps)
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-[#2284AB] hover:bg-[#1a6b8c] text-white py-3.5 rounded-xl font-bold shadow-lg shadow-blue-900/10 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                            className="w-full bg-[#0033A0] hover:bg-[#1a6b8c] text-white py-3.5 rounded-xl font-bold shadow-lg shadow-blue-900/10 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                         >
                             {loading ? (
                                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

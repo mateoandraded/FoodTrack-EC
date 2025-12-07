@@ -94,7 +94,7 @@ export default function CameraCapture({ onCapture, onClose }: CameraCaptureProps
           <p className="text-gray-700 mb-6">{error}</p>
           <button
             onClick={onClose}
-            className="w-full bg-[#2284AB] text-white py-3 rounded-lg font-semibold"
+            className="w-full bg-[#0033A0] text-white py-3 rounded-lg font-semibold"
           >
             Cerrar
           </button>

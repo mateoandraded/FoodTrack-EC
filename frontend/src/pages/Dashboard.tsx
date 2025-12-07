@@ -320,24 +320,24 @@ export default function Dashboard() {
   return (
     <div className="h-screen bg-stone-50 flex flex-col">
       {/* Header */}
-      <div className="bg-emerald-900 text-white p-5 shadow flex items-start border-b-2 border-emerald-950">
+      <div className="bg-[#0033A0] text-white p-5 shadow flex items-start border-b-2 border-[#002080]">
         <div className="flex-1">
           <div className="flex items-center space-x-3 mb-1">
-            <div className="w-11 h-11 bg-emerald-800 rounded-lg flex items-center justify-center">
+            <div className="w-11 h-11 bg-[#002080] rounded-lg flex items-center justify-center">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
             </div>
             <div>
               <h1 className="text-xl font-semibold">Hola, {user?.first_name || user?.username}</h1>
-              <p className="text-sm text-slate-300">Panel nutricional</p>
+              <p className="text-sm text-blue-100">Panel nutricional</p>
             </div>
           </div>
         </div>
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setShowGoalsModal(true)}
-            className="bg-emerald-800 hover:bg-emerald-700 px-3 py-2 rounded-md font-medium transition text-white text-sm"
+            className="bg-[#002080] hover:bg-[#0033A0] px-3 py-2 rounded-md font-medium transition text-white text-sm"
             title="Editar metas"
           >
             Metas
@@ -354,7 +354,7 @@ export default function Dashboard() {
           </button>
           <button
             onClick={handleLogout}
-            className="bg-emerald-800 hover:bg-emerald-700 px-3 py-2 rounded-md font-medium transition flex items-center space-x-2 text-sm"
+            className="bg-[#002080] hover:bg-[#0033A0] px-3 py-2 rounded-md font-medium transition flex items-center space-x-2 text-sm"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -422,7 +422,7 @@ export default function Dashboard() {
                           value: Math.min(todayStats?.total_fats || 0, Math.max(dailyGoals.fats, 1)),
                           fullValue: todayStats?.total_fats || 0,
                           max: Math.max(dailyGoals.fats, 1),
-                          fill: "#10B981"
+                          fill: "#0033A0"
                         },
                         {
                           name: "Proteínas",
@@ -445,17 +445,6 @@ export default function Dashboard() {
                         cornerRadius={10}
                         dataKey="value"
                       />
-                      <Legend
-                        iconSize={10}
-                        layout="vertical"
-                        verticalAlign="middle"
-                        wrapperStyle={{
-                          top: '50%',
-                          right: 0,
-                          transform: 'translate(0, -50%)',
-                          lineHeight: '24px',
-                        }}
-                      />
                       <Tooltip
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         formatter={(value: number, name: string, props: any) => [
@@ -468,9 +457,9 @@ export default function Dashboard() {
                   </ResponsiveContainer>
 
                   {/* Centro del gráfico (Calorías) */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none pr-24">
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <div className="text-center">
-                      <p className="text-3xl font-bold text-gray-800">{Math.round((todayStats?.total_calories || 0) / dailyGoals.calories * 100)}%</p>
+                      <p className="text-2xl font-bold text-[#0033A0]">{Math.round((todayStats?.total_calories || 0) / dailyGoals.calories * 100)}%</p>
                     </div>
                   </div>
                 </div>
@@ -497,7 +486,7 @@ export default function Dashboard() {
             <div className="bg-white rounded-lg shadow p-5 border border-gray-200">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center space-x-2">
-                  <div className="w-9 h-9 bg-indigo-600 rounded-md flex items-center justify-center">
+                  <div className="w-9 h-9 bg-[#0033A0] rounded-md flex items-center justify-center">
                     <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -510,7 +499,7 @@ export default function Dashboard() {
                   </div>
                 </div>
                 {loadingRecommendations && (
-                  <svg className="animate-spin h-5 w-5 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <svg className="animate-spin h-5 w-5 text-[#0033A0]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
@@ -530,7 +519,7 @@ export default function Dashboard() {
                         <p className="font-medium text-gray-800 text-sm">{item.time}</p>
                         <p className="text-xs text-gray-600 truncate">{item.meal}</p>
                         {item.reason && (
-                          <p className="text-xs text-indigo-600 mt-0.5 truncate">{item.reason}</p>
+                          <p className="text-xs text-[#0033A0] mt-0.5 truncate">{item.reason}</p>
                         )}
                       </div>
                     </div>
@@ -546,7 +535,7 @@ export default function Dashboard() {
             <div className="bg-white rounded-lg shadow p-5 border border-gray-200">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center space-x-2">
-                  <div className="w-9 h-9 bg-teal-700 rounded-md flex items-center justify-center">
+                  <div className="w-9 h-9 bg-[#0033A0] rounded-md flex items-center justify-center">
                     <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                     </svg>
@@ -559,7 +548,7 @@ export default function Dashboard() {
                   </div>
                 </div>
                 {loadingRecommendations && (
-                  <svg className="animate-spin h-5 w-5 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <svg className="animate-spin h-5 w-5 text-[#0033A0]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
@@ -567,8 +556,8 @@ export default function Dashboard() {
               </div>
               <div className="space-y-2">
                 {displayedTips.map((tip, index) => (
-                  <div key={index} className="flex items-start space-x-2 p-3 bg-teal-50 rounded-md border border-teal-200">
-                    <div className="shrink-0 w-7 h-7 bg-teal-600 rounded flex items-center justify-center text-white text-xs font-semibold">
+                  <div key={index} className="flex items-start space-x-2 p-3 bg-blue-50 rounded-md border border-blue-200">
+                    <div className="shrink-0 w-7 h-7 bg-[#0033A0] rounded flex items-center justify-center text-white text-xs font-semibold">
                       {index + 1}
                     </div>
                     <p className="text-gray-700 text-sm leading-relaxed pt-0.5">{tip}</p>
@@ -617,7 +606,7 @@ export default function Dashboard() {
               {(!weeklyStats || !monthlyStats || !nutritionSummary) && (
                 <button
                   onClick={loadMockStatistics}
-                  className="w-full py-2 px-4 bg-purple-100 text-purple-700 rounded-lg font-medium hover:bg-purple-200 transition-colors text-sm flex items-center justify-center space-x-2"
+                  className="w-full py-2 px-4 bg-blue-100 text-[#0033A0] rounded-lg font-medium hover:bg-purple-200 transition-colors text-sm flex items-center justify-center space-x-2"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -630,7 +619,7 @@ export default function Dashboard() {
             {statsLoading ? (
               <div className="bg-white rounded-xl shadow-md p-12 flex items-center justify-center">
                 <div className="text-center">
-                  <svg className="animate-spin h-8 w-8 mx-auto text-[#2284AB]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <svg className="animate-spin h-8 w-8 mx-auto text-[#0033A0]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
@@ -649,7 +638,7 @@ export default function Dashboard() {
                   </p>
                   <button
                     onClick={loadMockStatistics}
-                    className="inline-flex items-center space-x-2 px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-colors"
+                    className="inline-flex items-center space-x-2 px-6 py-3 bg-[#0033A0] text-white rounded-lg font-semibold hover:bg-[#002080] transition-colors"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -666,81 +655,104 @@ export default function Dashboard() {
                     <span className="text-purple-600 mt-0.5">ℹ️</span>
                     <div>
                       <p className="text-sm font-semibold text-purple-800">Visualizando Datos de Ejemplo</p>
-                      <p className="text-xs text-purple-700 mt-1">
+                      <p className="text-xs text-[#0033A0] mt-1">
                         Registra tus comidas para ver tus estadísticas reales.
                       </p>
                     </div>
                   </div>
                 )}
 
-                {/* Key Metrics Widgets - Yellow-Green Gradient */}
-                <div className="grid grid-cols-2 gap-4">
-                  {/* Total Calories Widget */}
-                  <div className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-xl shadow-lg p-5 text-white flex flex-col justify-between h-32 relative overflow-hidden">
-                    <div className="relative z-10">
-                      <p className="font-medium opacity-90 text-sm">Calorías Totales</p>
-                      <p className="text-3xl font-bold mt-1 font-sans">
-                        {statsPeriod === 'day' ? todayStats?.total_calories || 0 :
-                          statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_calories || 0) :
-                            Math.round(monthlyStats?.summary.total_calories || 0)}
-                      </p>
+                {/* Calorías Totales - Widget Principal */}
+                <div className="bg-gradient-to-r from-[#0033A0] to-[#0055D4] rounded-xl shadow-lg p-5 text-white">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm opacity-80">Calorías {statsPeriod === 'day' ? 'Hoy' : statsPeriod === 'week' ? 'Semana' : 'Mes'}</p>
+                        <p className="text-3xl font-bold">
+                          {statsPeriod === 'day' ? todayStats?.total_calories || 0 :
+                            statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_calories || 0) :
+                              Math.round(monthlyStats?.summary.total_calories || 0)}
+                          <span className="text-lg font-normal ml-1">kcal</span>
+                        </p>
+                      </div>
                     </div>
-                    <div className="relative z-10">
-                      <p className="text-xs opacity-80">
-                        {statsPeriod === 'day' ? 'Hoy' : statsPeriod === 'week' ? 'Esta Semana' : 'Este Mes'}
+                    <div className="text-right">
+                      <p className="text-4xl font-bold">
+                        {(() => {
+                          const current = statsPeriod === 'day' ? (todayStats?.total_calories || 0) :
+                            statsPeriod === 'week' ? (weeklyStats?.totals.total_calories || 0) :
+                              (monthlyStats?.summary.total_calories || 0);
+                          const goal = statsPeriod === 'day' ? dailyGoals.calories :
+                            statsPeriod === 'week' ? dailyGoals.calories * 7 :
+                              dailyGoals.calories * 30;
+                          return Math.min(Math.round((current / goal) * 100), 999);
+                        })()}%
                       </p>
+                      <p className="text-xs opacity-70">de tu meta</p>
                     </div>
-                    {/* Decorative Circle */}
-                    <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-white opacity-20 rounded-full blur-xl"></div>
                   </div>
+                </div>
 
-                  {/* Avg/Goal Widget */}
-                  <div className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-xl shadow-lg p-5 text-white flex flex-col justify-between h-32 relative overflow-hidden">
-                    <div className="relative z-10">
-                      <p className="font-medium opacity-90 text-sm">
-                        {statsPeriod === 'day' ? 'Meta Diaria' : 'Promedio Diario'}
-                      </p>
-                      <p className="text-3xl font-bold mt-1 font-sans">
-                        {statsPeriod === 'day'
-                          ? dailyGoals.calories
-                          : statsPeriod === 'week'
-                            ? Math.round(weeklyStats?.averages.avg_calories || 0)
-                            : Math.round(monthlyStats?.summary.avg_calories || 0)
-                        }
-                      </p>
-                    </div>
-                    <div className="relative z-10">
-                      <p className="text-xs opacity-80">kcal</p>
-                    </div>
-                    <div className="absolute -top-4 -right-4 w-20 h-20 bg-white opacity-10 rounded-full blur-lg"></div>
-                  </div>
-
-                  {/* Protein Widget */}
-                  <div className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-xl shadow-lg p-5 text-white flex flex-col justify-between h-32 relative overflow-hidden">
-                    <div className="relative z-10">
-                      <p className="font-medium opacity-90 text-sm">Proteínas</p>
-                      <p className="text-3xl font-bold mt-1 font-sans">
+                {/* Macros - Grid de 3 columnas */}
+                <div className="grid grid-cols-3 gap-3">
+                  {/* Proteínas */}
+                  <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
+                    <div className="flex flex-col items-center text-center">
+                      <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mb-2">
+                        <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                      </div>
+                      <p className="text-xs text-gray-500 mb-1">Proteínas</p>
+                      <p className="text-xl font-bold text-gray-800">
                         {statsPeriod === 'day' ? todayStats?.total_protein || 0 :
                           statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_protein || 0) :
                             Math.round(monthlyStats?.summary.total_protein || 0)}
-                        <span className="text-lg font-normal ml-1">g</span>
+                        <span className="text-sm font-normal text-gray-500">g</span>
                       </p>
                     </div>
-                    <div className="absolute -bottom-2 -left-2 w-16 h-16 bg-white opacity-10 rounded-full blur-lg"></div>
                   </div>
 
-                  {/* Carbs Widget */}
-                  <div className="bg-gradient-to-br from-yellow-300 to-green-400 rounded-xl shadow-lg p-5 text-white flex flex-col justify-between h-32 relative overflow-hidden">
-                    <div className="relative z-10">
-                      <p className="font-medium opacity-90 text-sm">Carbohidratos</p>
-                      <p className="text-3xl font-bold mt-1 font-sans">
+                  {/* Carbohidratos */}
+                  <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
+                    <div className="flex flex-col items-center text-center">
+                      <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center mb-2">
+                        <svg className="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                      </div>
+                      <p className="text-xs text-gray-500 mb-1">Carbohidratos</p>
+                      <p className="text-xl font-bold text-gray-800">
                         {statsPeriod === 'day' ? todayStats?.total_carbs || 0 :
                           statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_carbs || 0) :
                             Math.round(monthlyStats?.summary.total_carbs || 0)}
-                        <span className="text-lg font-normal ml-1">g</span>
+                        <span className="text-sm font-normal text-gray-500">g</span>
                       </p>
                     </div>
-                    <div className="absolute top-2 right-2 w-8 h-8 bg-white opacity-10 rounded-full"></div>
+                  </div>
+
+                  {/* Grasas */}
+                  <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
+                    <div className="flex flex-col items-center text-center">
+                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                        <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                      </div>
+                      <p className="text-xs text-gray-500 mb-1">Grasas</p>
+                      <p className="text-xl font-bold text-gray-800">
+                        {statsPeriod === 'day' ? todayStats?.total_fats || 0 :
+                          statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_fats || 0) :
+                            Math.round(monthlyStats?.summary.total_fats || 0)}
+                        <span className="text-sm font-normal text-gray-500">g</span>
+                      </p>
+                    </div>
                   </div>
                 </div>
 
@@ -761,7 +773,7 @@ export default function Dashboard() {
                                 data={[
                                   { name: 'Proteínas', value: todayStats.total_protein || 0, color: '#EF4444' },
                                   { name: 'Carbs', value: todayStats.total_carbs || 0, color: '#F59E0B' },
-                                  { name: 'Grasas', value: todayStats.total_fats || 0, color: '#10B981' },
+                                  { name: 'Grasas', value: todayStats.total_fats || 0, color: '#0033A0' },
                                 ]}
                                 cx="50%"
                                 cy="50%"
@@ -774,7 +786,7 @@ export default function Dashboard() {
                                   [
                                     { name: 'Proteínas', value: todayStats.total_protein || 0, color: '#EF4444' },
                                     { name: 'Carbs', value: todayStats.total_carbs || 0, color: '#F59E0B' },
-                                    { name: 'Grasas', value: todayStats.total_fats || 0, color: '#10B981' },
+                                    { name: 'Grasas', value: todayStats.total_fats || 0, color: '#0033A0' },
                                   ].map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={entry.color} />
                                   ))
@@ -792,7 +804,7 @@ export default function Dashboard() {
                       <>
                         <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
                           <h2 className="text-lg font-bold mb-6 text-gray-800 flex items-center">
-                            <span className="w-1 h-6 bg-[#2284AB] rounded mr-2"></span>
+                            <span className="w-1 h-6 bg-[#0033A0] rounded mr-2"></span>
                             Tendencia de Calorías ({statsPeriod === 'month' ? 'Mes' : 'Semana'})
                           </h2>
                           <div className="h-[250px] w-full">
@@ -803,8 +815,8 @@ export default function Dashboard() {
                               >
                                 <defs>
                                   <linearGradient id="colorCalories" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#2284AB" stopOpacity={0.3} />
-                                    <stop offset="95%" stopColor="#2284AB" stopOpacity={0} />
+                                    <stop offset="5%" stopColor="#0033A0" stopOpacity={0.3} />
+                                    <stop offset="95%" stopColor="#0033A0" stopOpacity={0} />
                                   </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
@@ -828,12 +840,12 @@ export default function Dashboard() {
                                 />
                                 <Tooltip
                                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
-                                  cursor={{ stroke: '#2284AB', strokeWidth: 1, strokeDasharray: '4 4' }}
+                                  cursor={{ stroke: '#0033A0', strokeWidth: 1, strokeDasharray: '4 4' }}
                                 />
                                 <Area
                                   type="monotone"
                                   dataKey="total_calories"
-                                  stroke="#2284AB"
+                                  stroke="#0033A0"
                                   strokeWidth={3}
                                   fillOpacity={1}
                                   fill="url(#colorCalories)"
@@ -846,7 +858,7 @@ export default function Dashboard() {
                         {/* Stacked Bar Chart for Macros (Month/Week) */}
                         <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
                           <h2 className="text-lg font-bold mb-6 text-gray-800 flex items-center">
-                            <span className="w-1 h-6 bg-emerald-500 rounded mr-2"></span>
+                            <span className="w-1 h-6 bg-[#0033A0] rounded mr-2"></span>
                             Distribución de Macros ({statsPeriod === 'month' ? 'Mes' : 'Semana'})
                           </h2>
                           <div className="h-[300px] w-full">
@@ -880,7 +892,7 @@ export default function Dashboard() {
                                 <Legend />
                                 <Bar dataKey="total_protein" name="Proteínas" stackId="a" fill="#EF4444" radius={[0, 0, 4, 4]} />
                                 <Bar dataKey="total_carbs" name="Carbohidratos" stackId="a" fill="#F59E0B" />
-                                <Bar dataKey="total_fats" name="Grasas" stackId="a" fill="#10B981" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="total_fats" name="Grasas" stackId="a" fill="#0033A0" radius={[4, 4, 0, 0]} />
                               </BarChart>
                             </ResponsiveContainer>
                           </div>
@@ -937,9 +949,9 @@ export default function Dashboard() {
                   <button
                     onClick={() => setShowManualEntry(true)}
                     disabled={uploadingImage}
-                    className="bg-white border-2 border-dashed border-[#2284AB] text-[#2284AB] py-4 rounded-xl font-medium hover:bg-[#2284AB]/5 transition flex flex-col items-center justify-center space-y-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-white border-2 border-dashed border-[#0033A0] text-[#0033A0] py-4 rounded-xl font-medium hover:bg-[#0033A0]/5 transition flex flex-col items-center justify-center space-y-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <div className="bg-[#2284AB]/10 p-3 rounded-full">
+                    <div className="bg-[#0033A0]/10 p-3 rounded-full">
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                       </svg>
@@ -949,9 +961,9 @@ export default function Dashboard() {
                 </div>
 
                 {/* Botón Galería */}
-                <label className={`w-full bg-indigo-600 text-white py-3 rounded-md font-medium flex items-center justify-center space-x-2 transition shadow-sm ${uploadingImage
+                <label className={`w-full bg-[#0033A0] text-white py-3 rounded-md font-medium flex items-center justify-center space-x-2 transition shadow-sm ${uploadingImage
                   ? 'opacity-50 cursor-not-allowed'
-                  : 'cursor-pointer hover:bg-indigo-700'
+                  : 'cursor-pointer hover:bg-[#002080]'
                   }`}>
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -1020,7 +1032,7 @@ export default function Dashboard() {
           {/* Home */}
           <button
             onClick={() => setActiveNav("home")}
-            className={`flex flex-col items-center justify-center flex-1 h-full transition ${activeNav === "home" ? "text-slate-700" : "text-gray-400"
+            className={`flex flex-col items-center justify-center flex-1 h-full transition ${activeNav === "home" ? "text-[#0033A0]" : "text-gray-400"
               }`}
           >
             <svg
@@ -1042,7 +1054,7 @@ export default function Dashboard() {
           {/* Estadísticas */}
           <button
             onClick={() => setActiveNav("estadisticas")}
-            className={`flex flex-col items-center justify-center flex-1 h-full transition ${activeNav === "estadisticas" ? "text-slate-700" : "text-gray-400"
+            className={`flex flex-col items-center justify-center flex-1 h-full transition ${activeNav === "estadisticas" ? "text-[#0033A0]" : "text-gray-400"
               }`}
           >
             <svg
@@ -1081,7 +1093,7 @@ export default function Dashboard() {
           {/* Platos */}
           <button
             onClick={() => setActiveNav("platos")}
-            className={`flex flex-col items-center justify-center flex-1 h-full transition ${activeNav === "platos" ? "text-slate-700" : "text-gray-400"
+            className={`flex flex-col items-center justify-center flex-1 h-full transition ${activeNav === "platos" ? "text-[#0033A0]" : "text-gray-400"
               }`}
           >
             <svg
@@ -1094,16 +1106,16 @@ export default function Dashboard() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth={2}
-                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
               />
             </svg>
-            <span className="text-xs mt-0.5 font-medium">Recomendaciones</span>
+            <span className="text-xs mt-0.5 font-medium">Sugerencias</span>
           </button>
 
           {/* Historial */}
           <button
             onClick={() => setActiveNav("historial")}
-            className={`flex flex-col items-center justify-center flex-1 h-full transition ${activeNav === "historial" ? "text-slate-700" : "text-gray-400"
+            className={`flex flex-col items-center justify-center flex-1 h-full transition ${activeNav === "historial" ? "text-[#0033A0]" : "text-gray-400"
               }`}
           >
             <svg
@@ -1181,7 +1193,7 @@ export default function Dashboard() {
               <div className="p-6">
                 {loadingReport ? (
                   <div className="flex flex-col items-center justify-center py-12">
-                    <svg className="animate-spin h-12 w-12 text-indigo-600 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <svg className="animate-spin h-12 w-12 text-[#0033A0] mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -1207,19 +1219,19 @@ export default function Dashboard() {
                       <div className="grid grid-cols-2 gap-3">
                         <div className="bg-white p-3 rounded border">
                           <p className="text-sm text-gray-600">Calorías Totales</p>
-                          <p className="text-xl font-bold text-indigo-600">{weeklyReport.weekly_data.total_calories.toLocaleString()}</p>
+                          <p className="text-xl font-bold text-[#0033A0]">{weeklyReport.weekly_data.total_calories.toLocaleString()}</p>
                         </div>
                         <div className="bg-white p-3 rounded border">
                           <p className="text-sm text-gray-600">Promedio Diario</p>
-                          <p className="text-xl font-bold text-indigo-600">{Math.round(weeklyReport.weekly_data.avg_daily_calories)}</p>
+                          <p className="text-xl font-bold text-[#0033A0]">{Math.round(weeklyReport.weekly_data.avg_daily_calories)}</p>
                         </div>
                         <div className="bg-white p-3 rounded border">
                           <p className="text-sm text-gray-600">Comidas Registradas</p>
-                          <p className="text-xl font-bold text-indigo-600">{weeklyReport.weekly_data.meals_count}</p>
+                          <p className="text-xl font-bold text-[#0033A0]">{weeklyReport.weekly_data.meals_count}</p>
                         </div>
                         <div className="bg-white p-3 rounded border">
                           <p className="text-sm text-gray-600">Proteína Total</p>
-                          <p className="text-xl font-bold text-indigo-600">{Math.round(weeklyReport.weekly_data.total_protein)}g</p>
+                          <p className="text-xl font-bold text-[#0033A0]">{Math.round(weeklyReport.weekly_data.total_protein)}g</p>
                         </div>
                       </div>
                     </div>
@@ -1288,7 +1300,7 @@ export default function Dashboard() {
                     {weeklyReport.report.next_week_goals && weeklyReport.report.next_week_goals.length > 0 && (
                       <div className="bg-indigo-50 rounded-lg p-5 border border-indigo-200">
                         <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">
-                          <svg className="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-5 h-5 mr-2 text-[#0033A0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                           </svg>
                           Objetivos para la Próxima Semana
@@ -1296,7 +1308,7 @@ export default function Dashboard() {
                         <ul className="space-y-2">
                           {weeklyReport.report.next_week_goals.map((goal: string, index: number) => (
                             <li key={index} className="flex items-start space-x-2">
-                              <span className="text-indigo-600 mt-1">🎯</span>
+                              <span className="text-[#0033A0] mt-1">🎯</span>
                               <span className="text-gray-700">{goal}</span>
                             </li>
                           ))}

@@ -54,6 +54,10 @@ def process_image_json(
     yolo_w = str(yolo_weights or YOLO_MODEL)
     vgg_w  = str(vgg_weights or VGG_MODEL)
 
+    # Verificar que los modelos existan
+    if not os.path.exists(yolo_w):
+        raise FileNotFoundError(f"Modelo YOLO no encontrado en: {yolo_w}. Descarga el archivo best.pt y colócalo en models/yolo/")
+    
     t_pre = time.time()
     processed_path = preprocess_image(str(img_path))
     t1 = time.time()

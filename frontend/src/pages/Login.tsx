@@ -60,13 +60,13 @@ export default function Login() {
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-1.5">
                             <label className="text-xs font-medium text-gray-700 flex items-center space-x-1">
-                                <svg className="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-3.5 h-3.5 text-[#0033A0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                 </svg>
                                 <span>Usuario</span>
                             </label>
                             <input
-                                className="w-full rounded-md border border-gray-300 p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-slate-500 focus:border-slate-500 transition"
+                                className="w-full rounded-md border border-gray-300 p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#0033A0] focus:border-[#0033A0] transition"
                                 type="text"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
@@ -77,13 +77,13 @@ export default function Login() {
 
                         <div className="space-y-1.5">
                             <label className="text-xs font-medium text-gray-700 flex items-center space-x-1">
-                                <svg className="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-3.5 h-3.5 text-[#0033A0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                 </svg>
                                 <span>Contraseña</span>
                             </label>
                             <input
-                                className="w-full rounded-md border border-gray-300 p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-slate-500 focus:border-slate-500 transition"
+                                className="w-full rounded-md border border-gray-300 p-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#0033A0] focus:border-[#0033A0] transition"
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
@@ -99,11 +99,11 @@ export default function Login() {
                                     id="remember"
                                     checked={rememberSession}
                                     onChange={(e) => setRememberSession(e.target.checked)}
-                                    className="w-3.5 h-3.5 text-slate-600 border-gray-300 rounded focus:ring-slate-500"
+                                    className="w-3.5 h-3.5 text-[#0033A0] border-gray-300 rounded focus:ring-[#0033A0]"
                                 />
                                 <span className="text-gray-600">Recordar sesión</span>
                             </label>
-                            <Link className="text-slate-700 font-medium hover:text-slate-900 transition" to="/forgot-password">
+                            <Link className="text-[#0033A0] font-medium hover:text-[#002080] transition" to="/forgot-password">
                                 ¿Olvidaste tu contraseña?
                             </Link>
                         </div>
@@ -128,7 +128,7 @@ export default function Login() {
 
                 {/* Register Link */}
                 <p className="text-center mt-5 text-sm text-gray-600">
-                    ¿No tienes cuenta? <Link className="text-slate-700 font-semibold hover:text-slate-900 transition" to="/register">Regístrate aquí</Link>
+                    ¿No tienes cuenta? <Link className="text-[#0033A0] font-semibold hover:text-[#002080] transition" to="/register">Regístrate aquí</Link>
                 </p>
             </div>
         </div>

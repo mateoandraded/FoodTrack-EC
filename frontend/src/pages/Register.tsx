@@ -35,6 +35,21 @@ export default function Register() {
     setFormData({ ...formData, [key]: value });
   };
 
+  // Validación de contraseña según requisitos de Django
+  const validatePassword = (password: string): string | null => {
+    if (password.length < 8) {
+      return "La contraseña debe tener al menos 8 caracteres.";
+    }
+    if (/^\d+$/.test(password)) {
+      return "La contraseña no puede ser completamente numérica.";
+    }
+    const commonPasswords = ['password', '12345678', 'qwerty123', 'abc12345', 'password123'];
+    if (commonPasswords.includes(password.toLowerCase())) {
+      return "Esta contraseña es muy común. Elige una más segura.";
+    }
+    return null;
+  };
+
   const nextStep = () => {
     setError("");
     // Validaciones básicas por paso
@@ -45,6 +60,18 @@ export default function Register() {
       }
       if (formData.password !== formData.password2) {
         setError("Las contraseñas no coinciden.");
+        return;
+      }
+      // Validar fortaleza de contraseña
+      const passwordError = validatePassword(formData.password);
+      if (passwordError) {
+        setError(passwordError);
+        return;
+      }
+      // Validar que la contraseña no sea similar al usuario/email
+      if (formData.password.toLowerCase().includes(formData.username.toLowerCase()) ||
+          formData.password.toLowerCase().includes(formData.email.split('@')[0].toLowerCase())) {
+        setError("La contraseña es muy similar a tu usuario o email.");
         return;
       }
     }
@@ -109,14 +136,14 @@ export default function Register() {
         {/* Progress Bar */}
         <div className="mb-6">
           <div className="flex justify-between text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">
-            <span className={step >= 1 ? "text-emerald-600" : ""}>Cuenta</span>
-            <span className={step >= 2 ? "text-emerald-600" : ""}>Perfil</span>
-            <span className={step >= 3 ? "text-emerald-600" : ""}>Metas</span>
-            <span className={step >= 4 ? "text-emerald-600" : ""}>Personalizar</span>
+            <span className={step >= 1 ? "text-[#0033A0]" : ""}>Cuenta</span>
+            <span className={step >= 2 ? "text-[#0033A0]" : ""}>Perfil</span>
+            <span className={step >= 3 ? "text-[#0033A0]" : ""}>Metas</span>
+            <span className={step >= 4 ? "text-[#0033A0]" : ""}>Personalizar</span>
           </div>
           <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
             <div
-              className="h-full bg-emerald-500 transition-all duration-300 ease-out"
+              className="h-full bg-[#0033A0] transition-all duration-300 ease-out"
               style={{ width: `${(step / 4) * 100}%` }}
             ></div>
           </div>
@@ -161,7 +188,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Usuario</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="text"
                       name="username"
                       value={formData.username}
@@ -172,7 +199,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="email"
                       name="email"
                       value={formData.email}
@@ -185,7 +212,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="password"
                       name="password"
                       value={formData.password}
@@ -196,7 +223,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Confirmar</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="password"
                       name="password2"
                       value={formData.password2}
@@ -215,7 +242,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="text"
                       name="first_name"
                       value={formData.first_name}
@@ -226,7 +253,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Apellido</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="text"
                       name="last_name"
                       value={formData.last_name}
@@ -239,7 +266,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Edad</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="number"
                       name="age"
                       value={formData.age}
@@ -250,7 +277,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Peso (lbs)</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="number"
                       name="weight"
                       value={formData.weight}
@@ -261,7 +288,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Altura (cm)</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="number"
                       name="height"
                       value={formData.height}
@@ -275,7 +302,7 @@ export default function Register() {
                       name="gender"
                       value={formData.gender}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition bg-white"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition bg-white"
                     >
                       <option value="">Seleccionar</option>
                       <option value="M">Masculino</option>
@@ -300,7 +327,7 @@ export default function Register() {
                       key={goal.id}
                       onClick={() => handleCardSelect('goal_type', goal.id)}
                       className={`cursor-pointer p-4 rounded-xl border-2 transition-all duration-200 flex items-center space-x-4
-                                    ${formData.goal_type === goal.id ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200' : 'border-gray-200 hover:border-emerald-300 hover:bg-gray-50'}
+                                    ${formData.goal_type === goal.id ? 'border-[#0033A0] bg-blue-50 ring-2 ring-[#4F7DDB]' : 'border-gray-200 hover:border-[#4F7DDB] hover:bg-gray-50'}
                                 `}
                     >
                       <span className="text-3xl">{goal.icon}</span>
@@ -315,7 +342,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => setStep(4)}
-                  className="text-xs text-emerald-600 font-semibold hover:underline w-full text-center mt-4"
+                  className="text-xs text-[#0033A0] font-semibold hover:underline w-full text-center mt-4"
                 >
                   Configurar metas manualmente (Opcional)
                 </button>
@@ -335,7 +362,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Calorías Diarias</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="number"
                       name="target_calories"
                       value={formData.target_calories}
@@ -346,7 +373,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Proteínas (g)</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="number"
                       name="target_protein"
                       value={formData.target_protein}
@@ -357,7 +384,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Carbohidratos (g)</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="number"
                       name="target_carbs"
                       value={formData.target_carbs}
@@ -368,7 +395,7 @@ export default function Register() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Grasas (g)</label>
                     <input
-                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#0033A0] focus:outline-none transition"
                       type="number"
                       name="target_fats"
                       value={formData.target_fats}
@@ -400,7 +427,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={nextStep}
-                  className="px-8 py-2.5 bg-slate-800 text-white rounded-lg font-bold hover:bg-slate-700 transition shadow-lg"
+                  className="px-8 py-2.5 bg-[#0033A0] text-white rounded-lg font-bold hover:bg-[#4F7DDB] transition shadow-lg"
                 >
                   Siguiente
                 </button>
