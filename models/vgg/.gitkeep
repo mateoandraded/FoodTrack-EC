@@ -1,0 +1,2 @@
+# Este directorio debe contener el modelo VGG16 entrenado
+# Coloca aquí el archivo: vgg16_food_ec_best_tf.h5
