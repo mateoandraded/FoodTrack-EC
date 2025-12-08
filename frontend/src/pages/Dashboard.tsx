@@ -21,6 +21,7 @@ import {
 
   RadialBarChart,
   RadialBar,
+  PolarAngleAxis,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -420,27 +421,33 @@ export default function Dashboard() {
                       data={[
                         {
                           name: "Grasas",
-                          value: Math.min(todayStats?.total_fats || 0, Math.max(dailyGoals.fats, 1)),
+                          value: calculatePercentage(todayStats?.total_fats || 0, dailyGoals.fats),
                           fullValue: todayStats?.total_fats || 0,
                           max: Math.max(dailyGoals.fats, 1),
                           fill: "#0033A0"
                         },
                         {
                           name: "Proteínas",
-                          value: Math.min(todayStats?.total_protein || 0, Math.max(dailyGoals.protein, 1)),
+                          value: calculatePercentage(todayStats?.total_protein || 0, dailyGoals.protein),
                           fullValue: todayStats?.total_protein || 0,
                           max: Math.max(dailyGoals.protein, 1),
                           fill: "#EF4444"
                         },
                         {
                           name: "Carbohidratos",
-                          value: Math.min(todayStats?.total_carbs || 0, Math.max(dailyGoals.carbs, 1)),
+                          value: calculatePercentage(todayStats?.total_carbs || 0, dailyGoals.carbs),
                           fullValue: todayStats?.total_carbs || 0,
                           max: Math.max(dailyGoals.carbs, 1),
                           fill: "#F59E0B"
                         },
                       ]}
                     >
+                      <PolarAngleAxis
+                        type="number"
+                        domain={[0, 100]}
+                        angleAxisId={0}
+                        tick={false}
+                      />
                       <RadialBar
                         background
                         cornerRadius={10}
@@ -467,16 +474,16 @@ export default function Dashboard() {
 
                 {/* Leyenda Detallada */}
                 <div className="grid grid-cols-3 gap-2 mt-2">
-                  <div className="bg-red-50 p-2 rounded-lg text-center border border-red-100">
-                    <p className="text-xs text-red-600 font-semibold">Proteínas</p>
-                    <p className="text-sm font-bold text-gray-800">{Math.round(todayStats?.total_protein || 0)} / {Math.round(dailyGoals.protein)}g</p>
-                  </div>
                   <div className="bg-yellow-50 p-2 rounded-lg text-center border border-yellow-100">
                     <p className="text-xs text-yellow-600 font-semibold">Carbs</p>
                     <p className="text-sm font-bold text-gray-800">{Math.round(todayStats?.total_carbs || 0)} / {Math.round(dailyGoals.carbs)}g</p>
                   </div>
-                  <div className="bg-green-50 p-2 rounded-lg text-center border border-green-100">
-                    <p className="text-xs text-green-600 font-semibold">Grasas</p>
+                  <div className="bg-red-50 p-2 rounded-lg text-center border border-red-100">
+                    <p className="text-xs text-red-600 font-semibold">Proteínas</p>
+                    <p className="text-sm font-bold text-gray-800">{Math.round(todayStats?.total_protein || 0)} / {Math.round(dailyGoals.protein)}g</p>
+                  </div>
+                  <div className="bg-blue-50 p-2 rounded-lg text-center border border-blue-200">
+                    <p className="text-xs text-[#0033A0] font-semibold">Grasas</p>
                     <p className="text-sm font-bold text-gray-800">{Math.round(todayStats?.total_fats || 0)} / {Math.round(dailyGoals.fats)}g</p>
                   </div>
                 </div>
