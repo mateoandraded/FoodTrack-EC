@@ -321,7 +321,7 @@ export default function Register() {
                     { id: 'loss', title: 'Bajar de Peso', desc: 'Déficit calórico moderado (-400 kcal)', icon: '🔥' },
                     { id: 'gain', title: 'Subir de Peso', desc: 'Superávit calórico controlado (+300 kcal)', icon: '💪' },
                     { id: 'maintain', title: 'Mantener Peso', desc: 'Equilibrio calórico saludable', icon: '⚖️' },
-                    { id: 'diabetes', title: 'Control Diabetes', desc: 'Bajo en carbs, alto en grasas saludables y proteína', icon: '🩺' },
+                    { id: 'diabetes', title: 'Controlar Azúcar', desc: 'Bajo en carbohidratos, ideal para cuidar tu nivel de azúcar', icon: '🩺' },
                   ].map((goal) => (
                     <div
                       key={goal.id}

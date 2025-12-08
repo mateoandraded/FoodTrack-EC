@@ -141,6 +141,153 @@ class MealViewSet(viewsets.ModelViewSet):
         meal.save()
 
     @action(detail=False, methods=['post'])
+    def analyze_photo(self, request):
+        """
+        Endpoint para SOLO analizar foto sin guardar (para verificación)
+
+        POST /api/meals/analyze_photo/
+        Body (multipart/form-data):
+            - photo: archivo de imagen
+            - with_rag: true | false (opcional, default true)
+
+        Response:
+            {
+                "name": "Encebollado",
+                "calories": 365,
+                "protein": 23.5,
+                "carbs": 32.1,
+                "fats": 14.2,
+                "detection": {...}
+            }
+        """
+        photo = request.FILES.get('photo')
+        with_rag = request.data.get('with_rag', 'true').lower() == 'true'
+
+        if not photo:
+            return Response(
+                {'error': 'Se requiere una foto'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            # 1. Detectar plato con IA
+            image_bytes = photo.read()
+            detection_result = DishDetectionService.detect_from_bytes(
+                image_bytes, with_rag=with_rag
+            )
+
+            if detection_result.get('mode') == 'error':
+                return Response(
+                    {'error': detection_result.get('error')},
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                )
+
+            # 2. Extraer información nutricional del RAG
+            macros = {}
+            dish_name = 'Plato detectado'
+
+            if 'rag' in detection_result:
+                rag_data = detection_result['rag']
+                if rag_data.get('found') is not False and 'error' not in rag_data:
+                    context_used = rag_data.get('context_used', {})
+                    macros = context_used.get('macros', {})
+                    dish_name = rag_data.get('name', 'Plato detectado')
+
+            # Si no hay nombre del RAG, intentar del YOLO/VGG
+            if dish_name == 'Plato detectado' and 'yolo' in detection_result:
+                yolo_labels = detection_result['yolo'].get('labels', [])
+                if yolo_labels:
+                    dish_name = yolo_labels[0].replace('_', ' ').title()
+
+            # Helper para extraer macros
+            def get_macro(data, keys):
+                if not data:
+                    return 0
+                for k in keys:
+                    if k in data and data[k] is not None:
+                        try:
+                            return float(data[k])
+                        except (ValueError, TypeError):
+                            continue
+                return 0
+
+            # Retornar datos para verificación (sin guardar)
+            return Response({
+                'name': dish_name,
+                'calories': int(get_macro(macros, ['calorias', 'calories', 'Calories', 'energy'])),
+                'protein': round(get_macro(macros, ['proteina', 'protein', 'Protein']), 1),
+                'carbs': round(get_macro(macros, ['carbohidratos', 'carbs', 'Carbs']), 1),
+                'fats': round(get_macro(macros, ['grasas', 'fat', 'Fat', 'fats']), 1),
+                'fiber': round(get_macro(macros, ['fibra', 'fiber', 'Fiber']), 1),
+                'detection': detection_result
+            })
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=False, methods=['post'])
+    def save_verified_meal(self, request):
+        """
+        Guarda una comida después de verificación del usuario
+
+        POST /api/meals/save_verified_meal/
+        Body (multipart/form-data):
+            - photo: archivo de imagen
+            - meal_type: tipo de comida
+            - name: nombre verificado del plato
+            - calories: calorías verificadas
+            - protein: proteína verificada
+            - carbs: carbohidratos verificados
+            - fats: grasas verificadas
+        """
+        photo = request.FILES.get('photo')
+        meal_type = request.data.get('meal_type', 'other')
+        name = request.data.get('name', 'Plato')
+        calories = request.data.get('calories', 0)
+        protein = request.data.get('protein', 0)
+        carbs = request.data.get('carbs', 0)
+        fats = request.data.get('fats', 0)
+
+        if not photo:
+            return Response(
+                {'error': 'Se requiere una foto'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            image_bytes = photo.read()
+
+            # Crear Meal con datos verificados por el usuario
+            meal = Meal.objects.create(
+                user=request.user,
+                meal_type=meal_type,
+                description=name,
+                analysis_status='completed',
+                estimated_calories=int(calories) if calories else 0,
+                estimated_protein=float(protein) if protein else 0,
+                estimated_carbs=float(carbs) if carbs else 0,
+                estimated_fats=float(fats) if fats else 0
+            )
+
+            # Guardar la foto
+            photo.seek(0)
+            meal.photo.save(photo.name, ContentFile(image_bytes), save=True)
+
+            return Response({
+                'meal': MealSerializer(meal).data,
+                'message': 'Comida guardada exitosamente'
+            }, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=False, methods=['post'])
     def detect_from_photo(self, request):
         """
         Endpoint principal para detectar platos desde foto
@@ -236,6 +383,55 @@ class MealViewSet(viewsets.ModelViewSet):
                 'meal': MealSerializer(meal).data,
                 'detection': detection_result
             }, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    @action(detail=False, methods=['post'])
+    def update_latest_nutrition(self, request):
+        """
+        Actualiza la información nutricional de la última comida del usuario
+        (usado después de verificación manual)
+
+        POST /api/meals/update_latest_nutrition/
+        Body:
+            - description: nombre del plato (opcional)
+            - estimated_calories: calorías (opcional)
+            - estimated_protein: proteína en g (opcional)
+            - estimated_carbs: carbohidratos en g (opcional)
+            - estimated_fats: grasas en g (opcional)
+        """
+        try:
+            # Obtener la última comida del usuario
+            latest_meal = self.get_queryset().order_by('-created_at').first()
+            
+            if not latest_meal:
+                return Response(
+                    {'error': 'No se encontró ninguna comida reciente'},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            # Actualizar campos si se proporcionan
+            if 'description' in request.data:
+                latest_meal.description = request.data['description']
+            if 'estimated_calories' in request.data:
+                latest_meal.estimated_calories = int(request.data['estimated_calories'])
+            if 'estimated_protein' in request.data:
+                latest_meal.estimated_protein = float(request.data['estimated_protein'])
+            if 'estimated_carbs' in request.data:
+                latest_meal.estimated_carbs = float(request.data['estimated_carbs'])
+            if 'estimated_fats' in request.data:
+                latest_meal.estimated_fats = float(request.data['estimated_fats'])
+            
+            latest_meal.save()
+
+            return Response({
+                'message': 'Comida actualizada exitosamente',
+                'meal': MealSerializer(latest_meal).data
+            })
 
         except Exception as e:
             return Response(

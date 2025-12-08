@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Beef, Wheat, Droplets, Flame } from "lucide-react";
+import { Beef, Wheat, Droplets } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { analytics, meals } from "../services/api";
 import type { DailyStats, WeeklyStats, MonthlyStats, NutritionSummary } from "../services/index";
 import CameraCapture from "../components/CameraCapture";
 import GoalsModal from "../components/GoalsModal";
 import ManualEntryModal from "../components/ManualEntryModal";
+import MealVerificationModal from "../components/MealVerificationModal";
 import History from "./History";
 import Plates from "./Plates";
 import {
@@ -31,6 +32,16 @@ import {
 
 type NavOption = "home" | "estadisticas" | "foto" | "platos" | "historial";
 
+// Tipo para el plato detectado
+interface DetectedMeal {
+  name: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fats: number;
+  fiber?: number;
+}
+
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -41,6 +52,12 @@ export default function Dashboard() {
   const [showManualEntry, setShowManualEntry] = useState(false);
   const [showGoalsModal, setShowGoalsModal] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+
+  // Estados para verificación de plato
+  const [showVerificationModal, setShowVerificationModal] = useState(false);
+  const [detectedMeal, setDetectedMeal] = useState<DetectedMeal | null>(null);
+  const [capturedImagePreview, setCapturedImagePreview] = useState<string | undefined>(undefined);
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
 
   // Estados para estadísticas
   const [weeklyStats, setWeeklyStats] = useState<WeeklyStats | null>(null);
@@ -257,25 +274,83 @@ export default function Dashboard() {
 
   const handleImageCapture = async (imageFile: File) => {
     setUploadingImage(true);
+    setShowCamera(false);
+    
+    // Crear preview de la imagen
+    const imagePreview = URL.createObjectURL(imageFile);
+    setCapturedImagePreview(imagePreview);
+    
+    // Guardar el archivo para enviarlo después de la verificación
+    setPendingImageFile(imageFile);
+    
     try {
       const formData = new FormData();
       formData.append('photo', imageFile);
-      formData.append('meal_type', 'other');
       formData.append('with_rag', 'true');
 
-      const response = await meals.uploadImage(formData);
+      // SOLO ANALIZAR - NO GUARDA EN LA BASE DE DATOS
+      const response = await meals.analyzePhoto(formData);
+      console.log('Análisis de imagen (sin guardar):', response.data);
 
-      console.log('Imagen subida exitosamente:', response.data);
+      // Extraer datos de la respuesta del backend
+      const data = response.data as any;
 
-      await loadTodayStats();
+      // Crear objeto de plato detectado con valores del análisis
+      const detected: DetectedMeal = {
+        name: data.name || 'Plato detectado',
+        calories: data.calories || 0,
+        protein: data.protein || 0,
+        carbs: data.carbs || 0,
+        fats: data.fats || 0,
+        fiber: data.fiber || 0,
+      };
 
-      alert('¡Foto analizada exitosamente! Se detectaron los nutrientes de tu comida.');
+      console.log('Plato detectado:', detected);
+      setDetectedMeal(detected);
+      setShowVerificationModal(true);
+      
     } catch (error) {
-      console.error('Error al subir imagen:', error);
+      console.error('Error al analizar imagen:', error);
       alert('Error al procesar la imagen. Por favor intenta de nuevo.');
+      setCapturedImagePreview(undefined);
+      setPendingImageFile(null);
     } finally {
       setUploadingImage(false);
-      setShowCamera(false);
+    }
+  };
+
+  // Confirmar el plato (con posibles ediciones del usuario)
+  const handleMealConfirm = async (confirmedMeal: DetectedMeal) => {
+    try {
+      if (!pendingImageFile) {
+        throw new Error('No hay imagen pendiente para guardar');
+      }
+
+      // AHORA SÍ GUARDAR con los datos verificados/editados por el usuario
+      const formData = new FormData();
+      formData.append('photo', pendingImageFile);
+      formData.append('name', confirmedMeal.name);
+      formData.append('calories', confirmedMeal.calories.toString());
+      formData.append('protein', confirmedMeal.protein.toString());
+      formData.append('carbs', confirmedMeal.carbs.toString());
+      formData.append('fats', confirmedMeal.fats.toString());
+      formData.append('fiber', (confirmedMeal.fiber || 0).toString());
+      formData.append('meal_type', 'other');
+
+      console.log('Guardando comida verificada:', confirmedMeal);
+      await meals.saveVerifiedMeal(formData);
+
+      await loadTodayStats();
+      alert(`¡${confirmedMeal.name} registrado exitosamente!`);
+      
+    } catch (error) {
+      console.error('Error al guardar comida:', error);
+      alert('Error al guardar la comida. Por favor intenta de nuevo.');
+    } finally {
+      setShowVerificationModal(false);
+      setDetectedMeal(null);
+      setCapturedImagePreview(undefined);
+      setPendingImageFile(null);
     }
   };
 
@@ -1163,6 +1238,19 @@ export default function Dashboard() {
           loadTodayStats();
           setActiveNav("home");
         }}
+      />
+
+      {/* Modal de Verificación de Plato */}
+      <MealVerificationModal
+        isOpen={showVerificationModal}
+        onClose={() => {
+          setShowVerificationModal(false);
+          setDetectedMeal(null);
+          setCapturedImagePreview(undefined);
+        }}
+        detectedMeal={detectedMeal}
+        onConfirm={handleMealConfirm}
+        imagePreview={capturedImagePreview}
       />
 
       {/* Modal de Reporte Semanal */}

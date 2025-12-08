@@ -142,6 +142,27 @@ export const meals = {
 
     getDishRecommendations: (region?: string) =>
         api.get('/meals/dish_recommendations/', { params: { region } }),
+
+    // Analizar foto SIN guardar (para verificación)
+    analyzePhoto: (formData: FormData) =>
+        api.post('/meals/analyze_photo/', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        }),
+
+    // Guardar comida después de verificación
+    saveVerifiedMeal: (formData: FormData) =>
+        api.post('/meals/save_verified_meal/', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        }),
+
+    // Actualizar nutrición de una comida (después de verificación manual)
+    updateMealNutrition: (data: {
+        description?: string;
+        estimated_calories?: number;
+        estimated_protein?: number;
+        estimated_carbs?: number;
+        estimated_fats?: number;
+    }) => api.post('/meals/update_latest_nutrition/', data),
 };
 
 // ANALYTICS 

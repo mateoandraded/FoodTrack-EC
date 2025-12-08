@@ -17,7 +17,7 @@ class User(AbstractUser):
         ('loss', 'Bajar de peso'),
         ('gain', 'Subir de peso'),
         ('maintain', 'Mantener peso'),
-        ('diabetes', 'Controlar diabetes'),
+        ('diabetes', 'Controlar nivel de azúcar'),
     ]
     
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True, blank=True)

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Camera, Search, Sparkles } from 'lucide-react';
+import { Search } from 'lucide-react';
 import CameraCapture from '../components/CameraCapture';
 import DetectionResultModal from '../components/DetectionResultModal';
 import { mealService } from '../services/mealService';
@@ -13,7 +13,7 @@ const Plates = () => {
   const [detectionResult, setDetectionResult] = useState<DetectionResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingRecommendations, setLoadingRecommendations] = useState(false);
-  const [mealTypeForDetection, setMealTypeForDetection] = useState<string>('lunch');
+  const [_mealTypeForDetection] = useState<string>('lunch');
   const [dishes, setDishes] = useState<any[]>([]);
 
   useEffect(() => {

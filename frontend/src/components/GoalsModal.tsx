@@ -81,7 +81,7 @@ const GoalsModal = ({ isOpen, onClose, currentUser, onUpdate }: GoalsModalProps)
                             <option value="loss">Bajar de peso</option>
                             <option value="maintain">Mantener peso</option>
                             <option value="gain">Subir de peso</option>
-                            <option value="diabetes">Controlar diabetes</option>
+                            <option value="diabetes">Controlar nivel de azúcar</option>
                         </select>
                     </div>
 
