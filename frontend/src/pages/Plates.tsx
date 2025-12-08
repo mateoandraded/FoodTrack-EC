@@ -150,22 +150,22 @@ const Plates = () => {
                   <div className="bg-orange-50 rounded-lg p-2 mb-2 border border-orange-100">
                     <div className="flex items-center justify-center gap-1 mb-1">
                       <span className="text-lg">🔥</span>
-                      <span className="font-bold text-orange-600 text-sm">{dish.nutrition.calories} kcal</span>
+                      <span className="font-bold text-orange-600 text-sm">{Math.round(dish.nutrition.calories)} kcal</span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-1 mb-2">
                     <div className="text-center p-1.5 bg-blue-50 rounded border border-blue-100">
                       <p className="text-xs text-gray-600 font-semibold">Prot</p>
-                      <p className="text-xs font-bold text-blue-600">{dish.nutrition.protein}g</p>
+                      <p className="text-xs font-bold text-blue-600">{Math.round(dish.nutrition.protein)}g</p>
                     </div>
                     <div className="text-center p-1.5 bg-yellow-50 rounded border border-yellow-100">
                       <p className="text-xs text-gray-600 font-semibold">Carbs</p>
-                      <p className="text-xs font-bold text-yellow-600">{dish.nutrition.carbs}g</p>
+                      <p className="text-xs font-bold text-yellow-600">{Math.round(dish.nutrition.carbs)}g</p>
                     </div>
                     <div className="text-center p-1.5 bg-purple-50 rounded border border-purple-100">
                       <p className="text-xs text-gray-600 font-semibold">Grasas</p>
-                      <p className="text-xs font-bold text-purple-600">{dish.nutrition.fat}g</p>
+                      <p className="text-xs font-bold text-purple-600">{Math.round(dish.nutrition.fat)}g</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500 text-center">{dish.servingSize}</p>

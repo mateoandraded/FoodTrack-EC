@@ -59,19 +59,19 @@ export default function DetectionResultModal({ result, onClose }: Props) {
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-orange-50 p-3 rounded-lg border border-orange-100">
                   <p className="text-xs text-gray-600">Calorías</p>
-                  <p className="text-lg font-bold text-orange-600">{rag.macros.calorias} kcal</p>
+                  <p className="text-lg font-bold text-orange-600">{Math.round(rag.macros.calorias)} kcal</p>
                 </div>
                 <div className="bg-blue-50 p-3 rounded-lg border border-blue-100">
                   <p className="text-xs text-gray-600">Proteína</p>
-                  <p className="text-lg font-bold text-blue-600">{rag.macros.proteina}g</p>
+                  <p className="text-lg font-bold text-blue-600">{Math.round(rag.macros.proteina)}g</p>
                 </div>
                 <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-100">
                   <p className="text-xs text-gray-600">Carbohidratos</p>
-                  <p className="text-lg font-bold text-yellow-600">{rag.macros.carbohidratos}g</p>
+                  <p className="text-lg font-bold text-yellow-600">{Math.round(rag.macros.carbohidratos)}g</p>
                 </div>
                 <div className="bg-purple-50 p-3 rounded-lg border border-purple-100">
                   <p className="text-xs text-gray-600">Grasas</p>
-                  <p className="text-lg font-bold text-purple-600">{rag.macros.grasas}g</p>
+                  <p className="text-lg font-bold text-purple-600">{Math.round(rag.macros.grasas)}g</p>
                 </div>
               </div>
             </div>
