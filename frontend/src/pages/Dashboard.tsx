@@ -391,7 +391,7 @@ export default function Dashboard() {
                       <span className="font-medium text-gray-700">Calorías</span>
                     </div>
                     <span className="text-sm font-semibold text-amber-700">
-                      {Math.round(todayStats?.total_calories || 0)} / {dailyGoals.calories} kcal
+                      {Math.round(todayStats?.total_calories || 0)} / {Math.round(dailyGoals.calories)} kcal
                     </span>
                   </div>
                   <div className="w-full bg-amber-100 rounded-full h-2.5">
@@ -468,15 +468,15 @@ export default function Dashboard() {
                 <div className="grid grid-cols-3 gap-2 mt-2">
                   <div className="bg-red-50 p-2 rounded-lg text-center border border-red-100">
                     <p className="text-xs text-red-600 font-semibold">Proteínas</p>
-                    <p className="text-sm font-bold text-gray-800">{todayStats?.total_protein || 0} / {dailyGoals.protein}g</p>
+                    <p className="text-sm font-bold text-gray-800">{Math.round(todayStats?.total_protein || 0)} / {Math.round(dailyGoals.protein)}g</p>
                   </div>
                   <div className="bg-yellow-50 p-2 rounded-lg text-center border border-yellow-100">
                     <p className="text-xs text-yellow-600 font-semibold">Carbs</p>
-                    <p className="text-sm font-bold text-gray-800">{todayStats?.total_carbs || 0} / {dailyGoals.carbs}g</p>
+                    <p className="text-sm font-bold text-gray-800">{Math.round(todayStats?.total_carbs || 0)} / {Math.round(dailyGoals.carbs)}g</p>
                   </div>
                   <div className="bg-green-50 p-2 rounded-lg text-center border border-green-100">
                     <p className="text-xs text-green-600 font-semibold">Grasas</p>
-                    <p className="text-sm font-bold text-gray-800">{todayStats?.total_fats || 0} / {dailyGoals.fats}g</p>
+                    <p className="text-sm font-bold text-gray-800">{Math.round(todayStats?.total_fats || 0)} / {Math.round(dailyGoals.fats)}g</p>
                   </div>
                 </div>
               </div>
@@ -675,7 +675,7 @@ export default function Dashboard() {
                       <div>
                         <p className="text-sm opacity-80">Calorías {statsPeriod === 'day' ? 'Hoy' : statsPeriod === 'week' ? 'Semana' : 'Mes'}</p>
                         <p className="text-3xl font-bold">
-                          {statsPeriod === 'day' ? todayStats?.total_calories || 0 :
+                          {statsPeriod === 'day' ? Math.round(todayStats?.total_calories || 0) :
                             statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_calories || 0) :
                               Math.round(monthlyStats?.summary.total_calories || 0)}
                           <span className="text-lg font-normal ml-1">kcal</span>
@@ -711,7 +711,7 @@ export default function Dashboard() {
                       </div>
                       <p className="text-xs text-gray-500 mb-1">Proteínas</p>
                       <p className="text-xl font-bold text-gray-800">
-                        {statsPeriod === 'day' ? todayStats?.total_protein || 0 :
+                        {statsPeriod === 'day' ? Math.round(todayStats?.total_protein || 0) :
                           statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_protein || 0) :
                             Math.round(monthlyStats?.summary.total_protein || 0)}
                         <span className="text-sm font-normal text-gray-500">g</span>
@@ -729,7 +729,7 @@ export default function Dashboard() {
                       </div>
                       <p className="text-xs text-gray-500 mb-1">Carbohidratos</p>
                       <p className="text-xl font-bold text-gray-800">
-                        {statsPeriod === 'day' ? todayStats?.total_carbs || 0 :
+                        {statsPeriod === 'day' ? Math.round(todayStats?.total_carbs || 0) :
                           statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_carbs || 0) :
                             Math.round(monthlyStats?.summary.total_carbs || 0)}
                         <span className="text-sm font-normal text-gray-500">g</span>
@@ -747,7 +747,7 @@ export default function Dashboard() {
                       </div>
                       <p className="text-xs text-gray-500 mb-1">Grasas</p>
                       <p className="text-xl font-bold text-gray-800">
-                        {statsPeriod === 'day' ? todayStats?.total_fats || 0 :
+                        {statsPeriod === 'day' ? Math.round(todayStats?.total_fats || 0) :
                           statsPeriod === 'week' ? Math.round(weeklyStats?.totals.total_fats || 0) :
                             Math.round(monthlyStats?.summary.total_fats || 0)}
                         <span className="text-sm font-normal text-gray-500">g</span>
@@ -771,9 +771,9 @@ export default function Dashboard() {
                             <PieChart>
                               <Pie
                                 data={[
-                                  { name: 'Proteínas', value: todayStats.total_protein || 0, color: '#EF4444' },
-                                  { name: 'Carbs', value: todayStats.total_carbs || 0, color: '#F59E0B' },
-                                  { name: 'Grasas', value: todayStats.total_fats || 0, color: '#0033A0' },
+                                  { name: 'Proteínas', value: Math.round(todayStats.total_protein || 0), color: '#EF4444' },
+                                  { name: 'Carbs', value: Math.round(todayStats.total_carbs || 0), color: '#F59E0B' },
+                                  { name: 'Grasas', value: Math.round(todayStats.total_fats || 0), color: '#0033A0' },
                                 ]}
                                 cx="50%"
                                 cy="50%"
@@ -784,9 +784,9 @@ export default function Dashboard() {
                               >
                                 {
                                   [
-                                    { name: 'Proteínas', value: todayStats.total_protein || 0, color: '#EF4444' },
-                                    { name: 'Carbs', value: todayStats.total_carbs || 0, color: '#F59E0B' },
-                                    { name: 'Grasas', value: todayStats.total_fats || 0, color: '#0033A0' },
+                                    { name: 'Proteínas', value: Math.round(todayStats.total_protein || 0), color: '#EF4444' },
+                                    { name: 'Carbs', value: Math.round(todayStats.total_carbs || 0), color: '#F59E0B' },
+                                    { name: 'Grasas', value: Math.round(todayStats.total_fats || 0), color: '#0033A0' },
                                   ].map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={entry.color} />
                                   ))

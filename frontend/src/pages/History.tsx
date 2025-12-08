@@ -142,10 +142,10 @@ const History = () => {
       dateStr,
       dayName: localDate.toLocaleDateString('es-ES', { weekday: 'long' }),
       formattedDate: localDate.toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }),
-      totalCalories: items.reduce((sum, i) => sum + i.nutrition.calories, 0),
-      totalProtein: items.reduce((sum, i) => sum + i.nutrition.protein, 0),
-      totalCarbs: items.reduce((sum, i) => sum + i.nutrition.carbs, 0),
-      totalFat: items.reduce((sum, i) => sum + i.nutrition.fat, 0),
+      totalCalories: Math.round(items.reduce((sum, i) => sum + i.nutrition.calories, 0)),
+      totalProtein: Math.round(items.reduce((sum, i) => sum + i.nutrition.protein, 0)),
+      totalCarbs: Math.round(items.reduce((sum, i) => sum + i.nutrition.carbs, 0)),
+      totalFat: Math.round(items.reduce((sum, i) => sum + i.nutrition.fat, 0)),
       mealsCount: items.length,
       meals: items
     };
@@ -210,22 +210,22 @@ const History = () => {
                   <div className="flex items-center gap-4 text-sm">
                     <div className="flex items-center gap-1">
                       <Flame className="w-4 h-4 text-orange-500" />
-                      <span className="font-semibold text-gray-700">{Math.round(day.totalCalories)}</span>
+                      <span className="font-semibold text-gray-700">{day.totalCalories}</span>
                       <span className="text-gray-400 text-xs">kcal</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Beef className="w-4 h-4 text-red-500" />
-                      <span className="font-semibold text-gray-700">{Math.round(day.totalProtein)}</span>
+                      <span className="font-semibold text-gray-700">{day.totalProtein}</span>
                       <span className="text-gray-400 text-xs">g</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Wheat className="w-4 h-4 text-amber-500" />
-                      <span className="font-semibold text-gray-700">{Math.round(day.totalCarbs)}</span>
+                      <span className="font-semibold text-gray-700">{day.totalCarbs}</span>
                       <span className="text-gray-400 text-xs">g</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Droplets className="w-4 h-4 text-blue-500" />
-                      <span className="font-semibold text-gray-700">{Math.round(day.totalFat)}</span>
+                      <span className="font-semibold text-gray-700">{day.totalFat}</span>
                       <span className="text-gray-400 text-xs">g</span>
                     </div>
                   </div>

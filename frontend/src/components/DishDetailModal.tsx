@@ -106,7 +106,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-2">
                     <label className="text-sm font-semibold text-gray-700">Calorías</label>
-                    <span className="text-lg font-bold text-gray-800">{dish.nutrition.calories} kcal</span>
+                    <span className="text-lg font-bold text-gray-800">{Math.round(dish.nutrition.calories)} kcal</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
                     <div
@@ -121,7 +121,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-2">
                     <label className="text-sm font-semibold text-gray-700">Proteínas</label>
-                    <span className="text-lg font-bold text-[#0033A0]">{dish.nutrition.protein} g</span>
+                    <span className="text-lg font-bold text-[#0033A0]">{Math.round(dish.nutrition.protein)} g</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
                     <div className="bg-[#0033A0] h-3 rounded-full" style={{ width: `${(dish.nutrition.protein / 150) * 100}%` }}></div>
@@ -133,7 +133,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-2">
                     <label className="text-sm font-semibold text-gray-700">Carbohidratos</label>
-                    <span className="text-lg font-bold text-yellow-600">{dish.nutrition.carbs} g</span>
+                    <span className="text-lg font-bold text-yellow-600">{Math.round(dish.nutrition.carbs)} g</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
                     <div className="bg-yellow-600 h-3 rounded-full" style={{ width: `${(dish.nutrition.carbs / 250) * 100}%` }}></div>
@@ -145,7 +145,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-2">
                     <label className="text-sm font-semibold text-gray-700">Grasas</label>
-                    <span className="text-lg font-bold text-purple-600">{dish.nutrition.fat} g</span>
+                    <span className="text-lg font-bold text-purple-600">{Math.round(dish.nutrition.fat)} g</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
                     <div className="bg-purple-600 h-3 rounded-full" style={{ width: `${(dish.nutrition.fat / 65) * 100}%` }}></div>
@@ -157,7 +157,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-2">
                     <label className="text-sm font-semibold text-gray-700">Fibra</label>
-                    <span className="text-lg font-bold text-green-600">{dish.nutrition.fiber} g</span>
+                    <span className="text-lg font-bold text-green-600">{Math.round(dish.nutrition.fiber)} g</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
                     <div className="bg-green-600 h-3 rounded-full" style={{ width: `${(dish.nutrition.fiber / 30) * 100}%` }}></div>
@@ -206,7 +206,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                   <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-semibold text-gray-700">Proteína</span>
-                      <span className="text-sm text-[#0033A0] font-bold">{dish.nutrition.protein}g</span>
+                      <span className="text-sm text-[#0033A0] font-bold">{Math.round(dish.nutrition.protein)}g</span>
                     </div>
                     <p className="text-xs text-gray-600">
                       {dish.nutrition.protein >= 25 ? '✓ Excelente aporte proteico - ideal para músculos y recuperación' : dish.nutrition.protein >= 15 ? '✓ Buen aporte proteico' : '○ Aporte moderado de proteína'}
@@ -216,7 +216,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                   <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-semibold text-gray-700">Carbohidratos</span>
-                      <span className="text-sm text-yellow-600 font-bold">{dish.nutrition.carbs}g</span>
+                      <span className="text-sm text-yellow-600 font-bold">{Math.round(dish.nutrition.carbs)}g</span>
                     </div>
                     <p className="text-xs text-gray-600">
                       {dish.nutrition.carbs >= 40 ? '✓ Alto en energía - excelente para actividad física' : dish.nutrition.carbs >= 25 ? '✓ Energía moderada' : '○ Aporte bajo en carbohidratos'}
@@ -226,7 +226,7 @@ const DishDetailModal = ({ dish, onClose }: DishDetailModalProps) => {
                   <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-semibold text-gray-700">Grasas</span>
-                      <span className="text-sm text-purple-600 font-bold">{dish.nutrition.fat}g</span>
+                      <span className="text-sm text-purple-600 font-bold">{Math.round(dish.nutrition.fat)}g</span>
                     </div>
                     <p className="text-xs text-gray-600">
                       {dish.nutrition.fat >= 15 ? '✓ Rica en grasas - buena para saciedad' : dish.nutrition.fat >= 8 ? '✓ Grasas moderadas' : '○ Aporte bajo en grasas'}

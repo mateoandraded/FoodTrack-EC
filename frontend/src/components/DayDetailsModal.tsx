@@ -37,10 +37,10 @@ export default function DayDetailsModal({ isOpen, onClose, date, meals }: DayDet
     if (!isVisible && !isOpen) return null;
 
     // Calcular totales del día
-    const totalCalories = meals.reduce((acc, meal) => acc + meal.calories, 0);
-    const totalProtein = meals.reduce((acc, meal) => acc + (meal.nutrition?.protein || 0), 0);
-    const totalCarbs = meals.reduce((acc, meal) => acc + (meal.nutrition?.carbs || 0), 0);
-    const totalFats = meals.reduce((acc, meal) => acc + (meal.nutrition?.fat || 0), 0);
+    const totalCalories = Math.round(meals.reduce((acc, meal) => acc + meal.calories, 0));
+    const totalProtein = Math.round(meals.reduce((acc, meal) => acc + (meal.nutrition?.protein || 0), 0));
+    const totalCarbs = Math.round(meals.reduce((acc, meal) => acc + (meal.nutrition?.carbs || 0), 0));
+    const totalFats = Math.round(meals.reduce((acc, meal) => acc + (meal.nutrition?.fat || 0), 0));
 
     return (
         <div
@@ -74,19 +74,19 @@ export default function DayDetailsModal({ isOpen, onClose, date, meals }: DayDet
                     <div className="mt-6 grid grid-cols-4 gap-2 text-center bg-white/10 rounded-xl p-3 backdrop-blur-md">
                         <div>
                             <p className="text-xs text-blue-100 uppercase font-semibold tracking-wider">Calorías</p>
-                            <p className="text-lg font-bold">{Math.round(totalCalories)}</p>
+                            <p className="text-lg font-bold">{totalCalories}</p>
                         </div>
                         <div>
                             <p className="text-xs text-blue-100 uppercase font-semibold tracking-wider">Prot</p>
-                            <p className="text-lg font-bold">{Math.round(totalProtein)}g</p>
+                            <p className="text-lg font-bold">{totalProtein}g</p>
                         </div>
                         <div>
                             <p className="text-xs text-blue-100 uppercase font-semibold tracking-wider">Carbs</p>
-                            <p className="text-lg font-bold">{Math.round(totalCarbs)}g</p>
+                            <p className="text-lg font-bold">{totalCarbs}g</p>
                         </div>
                         <div>
                             <p className="text-xs text-blue-100 uppercase font-semibold tracking-wider">Grasas</p>
-                            <p className="text-lg font-bold">{Math.round(totalFats)}g</p>
+                            <p className="text-lg font-bold">{totalFats}g</p>
                         </div>
                     </div>
                 </div>
