@@ -36,6 +36,7 @@ class Meal(models.Model):
     estimated_protein = models.FloatField(null=True, blank=True)
     estimated_carbs = models.FloatField(null=True, blank=True)
     estimated_fats = models.FloatField(null=True, blank=True)
+    estimated_fiber = models.FloatField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

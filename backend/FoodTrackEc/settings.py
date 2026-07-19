@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'meals',
     'nutrition',
     'accounts',
+    'coach',
 ]
 
 MIDDLEWARE = [

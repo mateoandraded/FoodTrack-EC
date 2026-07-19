@@ -218,5 +218,8 @@ models/**/*.h5
 !models/yolo/
 !models/vgg/
 
-# Claude Code configuration
-.claude/
+# Claude Code configuration (shared config is tracked; only local overrides ignored)
+.claude/settings.local.json
+
+# Documentos de planificación personal (no subir al repo)
+docs/local/

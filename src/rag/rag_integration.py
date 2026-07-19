@@ -45,8 +45,11 @@ Tareas:
 3) Sugerencias saludables no prescriptivas.
 En 4–6 líneas, español claro.
 """
-        resp = client.responses.create(model="gpt-4o-mini", input=prompt)
-        analysis = resp.output_text.strip()
+        resp = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}]
+        )
+        analysis = resp.choices[0].message.content.strip()
 
     return {
         "source": "rag+gpt" if client else "rag",

@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python backend/manage.py test:*)",
+      "Bash(python backend/manage.py migrate:*)",
+      "Bash(python backend/manage.py makemigrations:*)",
+      "Bash(python backend/manage.py runserver:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(npm run lint)",
+      "Bash(npm run build)",
+      "Bash(npm run dev)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-hardcoded-goals.js\""
+          }
+        ]
+      }
+    ]
+  }
+}

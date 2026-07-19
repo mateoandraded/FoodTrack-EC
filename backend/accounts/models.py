@@ -29,6 +29,7 @@ class User(AbstractUser):
     target_protein = models.IntegerField(default=150)
     target_carbs = models.IntegerField(default=250)
     target_fats = models.IntegerField(default=65)
+    target_fiber = models.IntegerField(default=25)
 
     created_at =models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now_add=True)
@@ -101,5 +102,6 @@ class User(AbstractUser):
         self.target_protein = int(prot_cal / 4)
         self.target_fats = int(fat_cal / 9)
         self.target_carbs = int(carb_cal / 4)
+        self.target_fiber = int((daily_calories / 1000) * 14)
         
         self.save()
