@@ -14,6 +14,7 @@ sys.path.insert(0, str(BASE_DIR))
 # Importar módulos de IA
 from src.pipeline.api import process_image_bytes_json, process_image_json
 from Data.scripts import rag_core, analytics_engine, recommendation_engine
+from accounts.utils import get_user_goals
 
 
 class DishDetectionService:
@@ -103,12 +104,13 @@ class AnalyticsService:
     """Servicio para análisis de progreso del usuario"""
 
     @staticmethod
-    def analyze_user_week(meals_queryset):
+    def analyze_user_week(meals_queryset, user):
         """
         Analiza el progreso semanal del usuario
 
         Args:
             meals_queryset: QuerySet de Meal del usuario
+            user: El objeto usuario para obtener sus metas
 
         Returns:
             {
@@ -137,7 +139,7 @@ class AnalyticsService:
                 'protein': meal.estimated_protein or 0,
                 'carbs': meal.estimated_carbs or 0,
                 'fats': meal.estimated_fats or 0,
-                'fiber': 0  # TODO: agregar campo fiber al modelo Meal
+                'fiber': meal.estimated_fiber or 0
             })
 
         if not data:
@@ -154,13 +156,7 @@ class AnalyticsService:
         metrics = analytics_engine.analyze_weekly(df)
 
         # Detectar patrones (requiere user_goals)
-        user_goals = {
-            'calories': 2000,  # TODO: obtener del perfil del usuario
-            'protein': 75,
-            'carbs': 250,
-            'fats': 70,
-            'fiber': 25
-        }
+        user_goals = get_user_goals(user)
         patterns = analytics_engine.detect_patterns(df, metrics, user_goals)
 
         # Generar recomendaciones
@@ -218,7 +214,7 @@ class RecommendationService:
                 'protein': meal.estimated_protein or 0,
                 'carbs': meal.estimated_carbs or 0,
                 'fats': meal.estimated_fats or 0,
-                'fiber': 0
+                'fiber': meal.estimated_fiber or 0
             })
 
         if not data:
@@ -227,13 +223,16 @@ class RecommendationService:
         df = pd.DataFrame(data)
 
         if user_goals is None:
-            user_goals = {
-                'calories': 2000,
-                'protein': 75,
-                'carbs': 250,
-                'fats': 70,
-                'fiber': 25
-            }
+            # Fallback en caso de que no se pasen las metas
+            user_goals = get_user_goals(None) # O manejarlo de otra forma, asumimos que views.py siempre lo pasa
+            if not user_goals:
+                user_goals = {
+                    'calories': 2000,
+                    'protein': 75,
+                    'carbs': 250,
+                    'fats': 70,
+                    'fiber': 25
+                }
 
         try:
             recommendations = recommendation_engine.get_smart_recommendations(

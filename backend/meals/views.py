@@ -14,6 +14,7 @@ from .services import (
     RecommendationService
 )
 from .openai_service import OpenAIRecommendationService
+from accounts.utils import get_user_goals
 
 
 class MealViewSet(viewsets.ModelViewSet):
@@ -46,6 +47,7 @@ class MealViewSet(viewsets.ModelViewSet):
             'total_protein': sum(m.estimated_protein or 0 for m in meals),
             'total_carbs': sum(m.estimated_carbs or 0 for m in meals),
             'total_fats': sum(m.estimated_fats or 0 for m in meals),
+            'total_fiber': sum(m.estimated_fiber or 0 for m in meals),
         }
 
         return Response({
@@ -131,12 +133,14 @@ class MealViewSet(viewsets.ModelViewSet):
             meal.estimated_protein = float(sum(item.protein for item in food_items))
             meal.estimated_carbs = float(sum(item.carbs for item in food_items))
             meal.estimated_fats = float(sum(item.fats for item in food_items))
+            meal.estimated_fiber = float(sum(getattr(item, 'fiber', 0) for item in food_items)) # Note: FoodItem might not have fiber yet, but this prevents errors
             meal.analysis_status = 'completed'
         else:
             meal.estimated_calories = None
             meal.estimated_protein = None
             meal.estimated_carbs = None
             meal.estimated_fats = None
+            meal.estimated_fiber = None
             meal.analysis_status = 'pending'
         meal.save()
 
@@ -250,6 +254,7 @@ class MealViewSet(viewsets.ModelViewSet):
         protein = request.data.get('protein', 0)
         carbs = request.data.get('carbs', 0)
         fats = request.data.get('fats', 0)
+        fiber = request.data.get('fiber', 0)
 
         if not photo:
             return Response(
@@ -269,7 +274,8 @@ class MealViewSet(viewsets.ModelViewSet):
                 estimated_calories=int(calories) if calories else 0,
                 estimated_protein=float(protein) if protein else 0,
                 estimated_carbs=float(carbs) if carbs else 0,
-                estimated_fats=float(fats) if fats else 0
+                estimated_fats=float(fats) if fats else 0,
+                estimated_fiber=float(fiber) if fiber else 0
             )
 
             # Guardar la foto
@@ -361,6 +367,7 @@ class MealViewSet(viewsets.ModelViewSet):
             prot = get_macro(macros, ['proteina', 'protein', 'Protein'])
             carb = get_macro(macros, ['carbohidratos', 'carbs', 'Carbs'])
             fat = get_macro(macros, ['grasas', 'fat', 'Fat', 'fats'])
+            fiber = get_macro(macros, ['fibra', 'fiber', 'Fiber'])
 
             # 3. Crear Meal en la base de datos
             meal = Meal.objects.create(
@@ -372,7 +379,8 @@ class MealViewSet(viewsets.ModelViewSet):
                 estimated_calories=int(cal) if cal > 0 else 0,
                 estimated_protein=prot,
                 estimated_carbs=carb,
-                estimated_fats=fat
+                estimated_fats=fat,
+                estimated_fiber=fiber
             )
 
             # Guardar la foto
@@ -403,6 +411,7 @@ class MealViewSet(viewsets.ModelViewSet):
             - estimated_protein: proteína en g (opcional)
             - estimated_carbs: carbohidratos en g (opcional)
             - estimated_fats: grasas en g (opcional)
+            - estimated_fiber: fibra en g (opcional)
         """
         try:
             # Obtener la última comida del usuario
@@ -425,6 +434,8 @@ class MealViewSet(viewsets.ModelViewSet):
                 latest_meal.estimated_carbs = float(request.data['estimated_carbs'])
             if 'estimated_fats' in request.data:
                 latest_meal.estimated_fats = float(request.data['estimated_fats'])
+            if 'estimated_fiber' in request.data:
+                latest_meal.estimated_fiber = float(request.data['estimated_fiber'])
             
             latest_meal.save()
 
@@ -447,7 +458,7 @@ class MealViewSet(viewsets.ModelViewSet):
         GET /api/meals/weekly_analytics/
         """
         try:
-            result = AnalyticsService.analyze_user_week(self.get_queryset())
+            result = AnalyticsService.analyze_user_week(self.get_queryset(), request.user)
             return Response(result)
         except Exception as e:
             return Response(
@@ -463,13 +474,7 @@ class MealViewSet(viewsets.ModelViewSet):
         GET /api/meals/smart_recommendations/
         """
         try:
-            user_goals = {
-                'calories': int(request.query_params.get('goal_calories', 2000)),
-                'protein': int(request.query_params.get('goal_protein', 75)),
-                'carbs': int(request.query_params.get('goal_carbs', 250)),
-                'fats': int(request.query_params.get('goal_fats', 70)),
-                'fiber': int(request.query_params.get('goal_fiber', 25))
-            }
+            user_goals = get_user_goals(request.user)
 
             recommendations = RecommendationService.get_recommendations(
                 self.get_queryset(), user_goals
@@ -527,12 +532,7 @@ class MealViewSet(viewsets.ModelViewSet):
             }
 
             # Obtener objetivos del usuario (usar valores por defecto si no tiene perfil personalizado)
-            user_goals = {
-                'daily_calories': 2000,
-                'daily_protein': 150,
-                'daily_carbs': 250,
-                'daily_fats': 65
-            }
+            user_goals = get_user_goals(request.user)
 
             # Generar plan con GPT
             meal_plan = OpenAIRecommendationService.generate_daily_meal_plan(
@@ -623,12 +623,7 @@ class MealViewSet(viewsets.ModelViewSet):
                 'meals_count': meals_count
             }
 
-            user_goals = {
-                'daily_calories': 2000,
-                'daily_protein': 150,
-                'daily_carbs': 250,
-                'daily_fats': 65
-            }
+            user_goals = get_user_goals(request.user)
 
             # Generar reporte con GPT
             report = OpenAIRecommendationService.generate_weekly_report(
@@ -669,12 +664,7 @@ class MealViewSet(viewsets.ModelViewSet):
                 'fats': sum(m.estimated_fats or 0 for m in today_meals),
             }
 
-            goals = {
-                'daily_calories': 2000,
-                'daily_protein': 150,
-                'daily_carbs': 250,
-                'daily_fats': 65
-            }
+            goals = get_user_goals(request.user)
 
             region_preference = request.query_params.get('region', None)
 

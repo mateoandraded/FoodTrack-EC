@@ -18,7 +18,7 @@ mysqlclient==2.2.7
 # ========================================
 # ML/AI - TensorFlow & Keras
 # ========================================
-tensorflow>=2.20.0
+tensorflow
 numpy>=1.23.5
 h5py>=3.7.0
 protobuf>=3.19.6
@@ -41,3 +41,17 @@ pandas
 # Environment & Utils
 # ========================================
 python-dotenv
+
+# ========================================
+# Agentes & Coach
+# ========================================
+langgraph
+langchain-openai
+instructor
+pydantic
+
+# ========================================
+# Testing
+# ========================================
+pytest
+pytest-django
